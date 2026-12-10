@@ -4,6 +4,7 @@ import { initTraffic } from './traffic.js';
 import { squads, captain, photo, allMembers } from './data/team.js';
 import { gsap } from 'gsap';
 import { initScrollFx, setWords } from './fx.js';
+import { initFeeds } from './feed.js';
 
 initCommon();
 const root = document.documentElement;
@@ -65,7 +66,20 @@ const stops = $$('.altimeter__stops a');
 const fmt = new Intl.NumberFormat('tr-TR');
 let lastAlt = -1;
 
+const feedUpdate = (!reducedMotion && webglOK()) ? initFeeds() : null;
+
 function updateUI() {
+  if (feedUpdate) feedUpdate();
+  else updateChapters();
+  const rp = clamp((progress(sections.achievements) - 0.08) / 0.8);
+  routePath.style.strokeDashoffset = (1 - rp).toFixed(4);
+  if (drifts.route) drifts.route.style.transform = `translate3d(${(-progress(sections.achievements) * 55).toFixed(2)}%, 0, 0)`;
+  if (drifts.arge) drifts.arge.style.transform = `translate3d(${(-progress(sections.arge) * 60).toFixed(2)}%, 0, 0)`;
+  if (drifts.vision) drifts.vision.style.transform = `translate3d(${(-10 - progress(sections.vision) * 55).toFixed(2)}%, 0, 0)`;
+  updateMeters();
+}
+
+function updateChapters() {
   const ap = progress(sections.arge);
   const step = ap > 0.3 ? 1 : 0;
   steps.forEach((s, i) => s.classList.toggle('is-active', i === step));
@@ -77,7 +91,6 @@ function updateUI() {
     li.style.transform = `translate3d(${((1 - k) * -34).toFixed(1)}px, 0, 0)`;
   });
   if (argePanel) argePanel.style.transform = `translate3d(0, ${(-ap * 30).toFixed(1)}px, 0)`;
-  if (drifts.arge) drifts.arge.style.transform = `translate3d(${(-ap * 60).toFixed(2)}%, 0, 0)`;
 
   const vp = progress(sections.vision);
   statements.forEach((st, i) => {
@@ -88,12 +101,12 @@ function updateUI() {
   statementsWrap.style.opacity = clamp((vp - 0.08) / 0.12).toFixed(3);
   visionWords.forEach((el, i) => setWords(el, (vp - 0.18 - i * 0.14) / 0.3));
   statementsWrap.style.transform = `translate3d(0, ${((0.55 - vp) * 50).toFixed(1)}px, 0)`;
-  if (drifts.vision) drifts.vision.style.transform = `translate3d(${(-10 - vp * 55).toFixed(2)}%, 0, 0)`;
 
   const rp = clamp((progress(sections.achievements) - 0.08) / 0.8);
-  routePath.style.strokeDashoffset = (1 - rp).toFixed(4);
-  if (drifts.route) drifts.route.style.transform = `translate3d(${(-progress(sections.achievements) * 55).toFixed(2)}%, 0, 0)`;
   waypoints.forEach((w, i) => w.classList.toggle('is-reached', rp >= (i + 0.15) / waypoints.length));
+}
+
+function updateMeters() {
 
   const doc = document.documentElement.scrollHeight - vh();
   const p = clamp(window.scrollY / Math.max(1, doc));
