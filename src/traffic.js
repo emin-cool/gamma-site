@@ -1,3 +1,4 @@
+import { t, lang } from './i18n.js';
 /*
  * Hero'daki uçak trafiği + GAMMA kilitlenme sürprizi.
  * Her uçuş için rastgele rota üretilir; burun daima gidiş yönüne bakar.
@@ -82,7 +83,7 @@ export function initTraffic({ hero, layer }) {
   function endLock(success) {
     if (!lock) return;
     lockEl.classList.toggle('is-locked', success);
-    label.textContent = success ? 'Kilitlendi' : 'Hedef kayboldu';
+    label.textContent = t(success ? 'Kilitlendi' : 'Hedef kayboldu');
     const done = lock;
     lock = null;
     setTimeout(() => {
@@ -106,7 +107,7 @@ export function initTraffic({ hero, layer }) {
     const hy = c.y - Math.sin(a) * lag * (2.4 - enter * 1.4);
     hunter.style.transform = `translate(${hx - 15}px, ${hy - 15}px) rotate(${(a * 180) / Math.PI}deg)`;
     const left = Math.max(0, LOCK_MS - (now - lock.t0));
-    label.textContent = `Kilit ${(left / 1000).toFixed(1).replace('.', ',')} sn`;
+    label.textContent = lang === 'en' ? `Lock ${(left / 1000).toFixed(1)} s` : `Kilit ${(left / 1000).toFixed(1).replace('.', ',')} sn`;
     if (left <= 0) { endLock(true); return; }
     if (c.x < -20 || c.x > window.innerWidth + 20) { endLock(false); return; }
     requestAnimationFrame(track);

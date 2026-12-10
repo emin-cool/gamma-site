@@ -4,10 +4,13 @@ import 'aos/dist/aos.css';
 import './styles/main.css';
 import AOS from 'aos';
 import Lenis from 'lenis';
+import { initI18n, t } from './i18n.js';
+export { t, applyI18n } from './i18n.js';
 
 export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initCommon() {
+  initI18n();
   let lenis = null;
   if (!reducedMotion) {
     lenis = new Lenis({ duration: 1.15, smoothWheel: true });
@@ -63,7 +66,7 @@ export function initCommon() {
     if (!nav) return;
     nav.classList.remove('is-open');
     toggle?.setAttribute('aria-expanded', 'false');
-    toggle?.setAttribute('aria-label', 'Menüyü aç');
+    toggle?.setAttribute('aria-label', t('Menüyü aç'));
     document.documentElement.classList.remove('menu-open');
     lenis?.start();
   }
@@ -71,7 +74,7 @@ export function initCommon() {
     const open = !nav.classList.contains('is-open');
     nav.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+    toggle.setAttribute('aria-label', t(open ? 'Menüyü kapat' : 'Menüyü aç'));
     document.documentElement.classList.toggle('menu-open', open);
     if (open) lenis?.stop(); else closeMenu();
   });

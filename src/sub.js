@@ -1,6 +1,6 @@
 // Alt sayfalar: ortak davranış + galeri ışık kutusu + YouTube tıklayınca yükleme.
 import AOS from 'aos';
-import { initCommon, icons, reducedMotion } from './common.js';
+import { initCommon, icons, reducedMotion, t, applyI18n } from './common.js';
 import { initScrollFx } from './fx.js';
 import { gsap } from 'gsap';
 import { squads, captain, photo } from './data/team.js';
@@ -18,7 +18,7 @@ if (teamRoot) {
           <h3>${m.name}</h3>
           <p class="member__role">${m.role}</p>
           <p class="member__dept">${m.dept}</p>
-          ${m.links.length ? `<div class="member__links">${m.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener" aria-label="${m.name} ${l.type === 'github' ? 'GitHub' : 'LinkedIn'} profili">${icons[l.type]}</a>`).join('')}</div>` : ''}
+          ${m.links.length ? `<div class="member__links">${m.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener" aria-label="${m.name} ${l.type === 'github' ? 'GitHub' : 'LinkedIn'} ${t('profili')}">${icons[l.type]}</a>`).join('')}</div>` : ''}
         </div>
       </article>
     </div>`;
@@ -29,7 +29,7 @@ if (teamRoot) {
         <p class="member__role" style="color:var(--signal);font-weight:650">${captain.role}</p>
         <h2>${captain.name}</h2>
         <p>${captain.dept}</p>
-        <div class="member__links" style="margin-top:.8rem">${captain.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener" aria-label="${captain.name} LinkedIn profili">${icons[l.type]}</a>`).join('')}</div>
+        <div class="member__links" style="margin-top:.8rem">${captain.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener" aria-label="${captain.name} LinkedIn ${t('profili')}">${icons[l.type]}</a>`).join('')}</div>
       </div>
     </div>` + squads.map((s) => `
     <section class="squad-block" id="${s.id}" aria-labelledby="${s.id}-title">
@@ -38,6 +38,7 @@ if (teamRoot) {
         ${g.name ? `<h3 class="subgroup-title">${g.name}</h3>` : ''}
         <div class="row g-3">${g.members.map(card).join('')}</div>`).join('')}
     </section>`).join('');
+  applyI18n(teamRoot);
 }
 
 AOS.refreshHard();
@@ -63,12 +64,13 @@ if (gallery) {
   const imgs = [...gallery.querySelectorAll('img')];
   const dlg = document.createElement('dialog');
   dlg.className = 'lightbox';
-  dlg.setAttribute('aria-label', 'Fotoğraf görüntüleyici');
+  dlg.setAttribute('aria-label', t('Fotoğraf görüntüleyici'));
   dlg.innerHTML = `
     <img alt="">
     <button class="lightbox__btn lightbox__close" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <button class="lightbox__btn lightbox__prev" type="button" aria-label="Önceki fotoğraf"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="lightbox__btn lightbox__next" type="button" aria-label="Sonraki fotoğraf"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`;
+  applyI18n(dlg);
   document.body.appendChild(dlg);
   const big = dlg.querySelector('img');
   let idx = 0;
@@ -80,7 +82,7 @@ if (gallery) {
   imgs.forEach((img, i) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.setAttribute('aria-label', `Fotoğrafı büyüt: ${img.alt}`);
+    btn.setAttribute('aria-label', `${t('Fotoğrafı büyüt:')} ${img.alt}`);
     img.replaceWith(btn);
     btn.appendChild(img);
     btn.addEventListener('click', () => { show(i); dlg.showModal(); });

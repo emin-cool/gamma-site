@@ -1,5 +1,5 @@
 import AOS from 'aos';
-import { initCommon, reducedMotion } from './common.js';
+import { initCommon, reducedMotion, t, applyI18n } from './common.js';
 import { initTraffic } from './traffic.js';
 import { squads, captain, photo, allMembers } from './data/team.js';
 import { gsap } from 'gsap';
@@ -18,7 +18,7 @@ const squadList = $('[data-squads]');
 squadList.innerHTML = `
   <li class="squad squad--captain" data-slide="-1">
     <img class="squad__face" src="${photo(captain)}" alt="" width="64" height="64" loading="lazy">
-    <div><h3>${captain.name}</h3><p>${captain.role}, ${captain.dept}</p></div>
+    <div><h3>${captain.name}</h3><p>${t(captain.role)}, ${t(captain.dept)}</p></div>
   </li>` + squads.map((s) => {
   const members = allMembers(s);
   const leads = members.filter((m) => m.lead);
@@ -26,10 +26,11 @@ squadList.innerHTML = `
     <div class="squad__faces">${leads.map((m) => `<img src="${photo(m)}" alt="" width="52" height="52" loading="lazy">`).join('')}</div>
     <h3>${s.name}</h3>
     <p>${s.focus}</p>
-    <p class="squad__count">${members.length} üye</p>
+    <p class="squad__count">${members.length} ${t('üye')}</p>
   </li>`;
 }).join('');
 
+applyI18n(squadList);
 AOS.refreshHard();
 
 document.querySelectorAll('.project__media img').forEach((img) => (img.dataset.parallax = '0.08'));
