@@ -29,6 +29,26 @@ const FLIGHT = [
   { at: '#projects', f: 0, v: -0.1, p: [6, 3.2, -12], r: [-0.2, 0.35, 0.25], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 0, fl: 0, s: 1, m: { mx: 1 } },
 ];
 
+// Mobil akış: bölümler sabitlenmediği için kareler doğrudan ekrandaki yazılara bağlanır.
+// v: -s → o öğenin üst kenarı ekranın s oranındayken (0 üst, 1 alt) bu poz tamamlanır.
+const C = { c: [0, 1.4, 7], t: [0, 0.2, 0] };
+const CA = { c: [1.3, 2.6, 7.2], t: [0.75, 0.0, 0] };
+const MOBILE_FLIGHT = [
+  { at: '#hero', f: 0, v: 0, p: [1.55, 0.3, -1.3], r: [0.3, -0.5, 0.04], ...C, e: 0, i: 0, o: 1, fl: 0, s: 1, mx: 0.12 },
+  { at: '#about h2', f: 0, v: -0.75, p: [1.45, 0.25, -0.4], r: [0.45, 0.3, 0.0], ...C, e: 0, i: 0, o: 1, fl: 0, s: 1, mx: 0.12 },
+  { at: '#about .facts', f: 0, v: -0.55, p: [1.5, 0.15, -0.3], r: [0.2, -0.35, 0.02], c: [0.6, 2.4, 7.0], t: [0.9, 0.0, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, mx: 0.12 },
+  { at: '#arge h2', f: 0, v: -0.85, p: [2.0, 0.05, -0.2], r: [0.05, -0.18, 0], c: [1.2, 2.3, 7.4], t: [0.7, -0.15, 0], e: 0, i: 0, o: 1, fl: 0, s: 0.8, mx: 0.12 },
+  { at: '#arge h3', f: 0, v: -0.7, p: [2.0, 0.05, -0.2], r: [0, -0.15, 0], ...CA, e: 1, i: 0, o: 1, fl: 0, s: 0.8, mx: 0.12 },
+  { at: '#arge .systems li:last-child', f: 0, v: -0.45, p: [2.0, 0.05, -0.2], r: [0, -0.4, 0], c: [2.1, 2.5, 7.0], t: [0.75, 0.0, 0], e: 1, i: 0, o: 1, fl: 0, s: 0.8, mx: 0.12 },
+  { at: '#vision .statement:first-child h3', f: 0, v: -0.95, p: [1.7, 0.45, -0.6], r: [0.2, -0.5, 0.02], c: [0.4, 1.0, 7], t: [0.5, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 0.95, mx: 0.12 },
+  { at: '#vision .statement:first-child p', f: 0, v: -0.45, p: [0.2, 1.35, 0.6], r: [0.7, 0.45, 0.06], c: [0, 0.6, 6.8], t: [0, 0.75, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, mx: 0.12 },
+  { at: '#vision .statement:last-child p', f: 0, v: -0.4, p: [-3.4, 2.4, -2.2], r: [0.55, 1.05, 0.12], c: [0, 0.6, 7], t: [0, 0.5, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, mx: 1 },
+  { at: '#ach-title', f: 0, v: -0.9, p: [-2.0, 2.1, -3], r: [0.25, 0.2, 0.42], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, mx: 1 },
+  { at: '#ach-title', f: 0, v: -0.45, p: [-0.7, 2.2, -3.1], r: [0.25, 0.2, 0.4], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, mx: 1 },
+  { at: '.waypoint--top', f: 0, v: -0.45, p: [3.4, 3.0, -4.6], r: [-0.15, 0.3, 0.3], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, mx: 1 },
+  { at: '#projects', f: 0, v: -0.6, p: [6, 3.2, -12], r: [-0.2, 0.35, 0.25], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 0, fl: 0, s: 1, mx: 1 },
+];
+
 const smooth = (x) => x * x * (3 - 2 * x);
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -125,12 +145,14 @@ export function createStage({ canvas, lite = false, onFrame }) {
   function layout() {
     const vh = window.innerHeight;
     mobile = window.innerWidth / vh < 0.95 || window.innerWidth < 720;
-    keys = ((import.meta.env.DEV && window.__flight?.FLIGHT) || FLIGHT).map((k) => {
+    const feed = mobile && document.documentElement.classList.contains('feed-mode');
+    const list = feed ? MOBILE_FLIGHT : ((import.meta.env.DEV && window.__flight?.FLIGHT) || FLIGHT);
+    keys = list.map((k) => {
       const el = document.querySelector(k.at);
       if (!el) return null;
       const top = el.getBoundingClientRect().top + window.scrollY;
       const span = Math.max(0, el.offsetHeight - vh);
-      const base = { mx: mobile ? 0.12 : 1, ...k, ...(mobile && k.m ? k.m : {}) };
+      const base = { mx: mobile ? 0.12 : 1, ...k, ...(mobile && !feed && k.m ? k.m : {}) };
       return { ...base, y: top + k.f * span + k.v * vh };
     }).filter(Boolean).sort((a, b) => a.y - b.y);
   }
