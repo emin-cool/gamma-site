@@ -43,6 +43,7 @@ const EN = {
   'İTÜ GAMMA | Otonom İHA Takımı': 'İTÜ GAMMA | Autonomous UAV Team',
   "İTÜ GAMMA, İstanbul Teknik Üniversitesi'nin Savaşan İHA ve Sürü İHA sistemleri geliştiren otonom İHA takımı. TEKNOFEST 2026 Savaşan İHA birincisi.": 'İTÜ GAMMA is the autonomous UAV team of Istanbul Technical University, building fighter UAV and swarm UAV systems. Winner of the TEKNOFEST 2026 Fighter UAV Competition.',
   'Kilitlendi': 'Locked',
+  'TEKNOFEST 2026 Savaşan İHA birincisi': 'TEKNOFEST 2026 Fighter UAV winner',
   'Kilit 4,0 sn': 'Lock 4.0 s',
   'Hedef kayboldu': 'Target lost',
   'Görev bilgisayarı': 'Mission computer',

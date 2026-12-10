@@ -817,3 +817,39 @@ html, body { overflow-x: clip; }
   .project__wins { margin-bottom: 1.3rem; }
   .project__wins li { font-size: 0.9rem; }
 }
+
+/* =========================================================
+   MOBİL AÇILIŞ v2: fotoğraf üstte ve yazısız, kimlik altta
+   ========================================================= */
+.hero__badge { display: none; }
+@media (max-width: 720px) {
+  .hero { justify-content: flex-end; align-items: stretch; text-align: left; padding: 0 1.4rem 2.6rem; min-height: 100svh; }
+  .hero__photo { inset: 0 0 auto 0; height: 60svh; }
+  .hero__photo img { object-position: 50% 35%; }
+  .hero__photo::after {
+    background:
+      linear-gradient(180deg, rgba(6, 17, 29, 0.55) 0%, rgba(6, 17, 29, 0) 22%),
+      linear-gradient(180deg, rgba(12, 32, 52, 0) 45%, rgba(12, 32, 52, 0.75) 78%, #0c2034 100%);
+  }
+  .hero__inner { align-items: flex-start; max-width: none; }
+  .hero__badge {
+    display: inline-flex; align-items: center; gap: 0.55rem; margin: 0 0 1.1rem; padding: 0.42rem 0.8rem 0.42rem 0.6rem;
+    border-radius: 999px; border: 1px solid rgba(227, 75, 20, 0.45); background: rgba(227, 75, 20, 0.12);
+    font-size: 0.8rem; font-weight: 650; color: #ffd9c8; letter-spacing: 0.01em;
+  }
+  .hero__badge span { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 4px rgba(227, 75, 20, 0.25); }
+  .hero__title { align-items: flex-start; font-size: clamp(3.4rem, 19vw, 5.2rem); margin-bottom: 0.9rem; padding: 0.1em 0.12em 0 0; }
+  .hero__itu { filter: none; }
+  .hero__lede { font-size: 1.12rem; max-width: 26ch; color: var(--ink-2); text-shadow: none; margin-bottom: 1.8rem; }
+  .hero__actions { flex-direction: row; align-items: center; width: auto; max-width: none; gap: 1.4rem; margin-bottom: 0; }
+  .hero__actions .button { width: auto; flex: none; }
+  .hero__actions .button--primary { padding-inline: 1.7rem; }
+  .hero__actions .button--ghost { background: none; border: 0; padding: 0; min-height: 0; color: var(--ink); font-weight: 600; box-shadow: none; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 6px; }
+  .hero__news { display: none; }
+}
+@media (max-width: 720px) {
+  .hero__title { font-size: clamp(3rem, 16.5vw, 4.6rem); }
+  /* Fotoğraf rengi taklit etmeden arka plana erisin */
+  .hero__photo { -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 100%); mask-image: linear-gradient(180deg, #000 52%, transparent 100%); }
+  .hero__photo::after { background: linear-gradient(180deg, rgba(6, 17, 29, 0.55) 0%, rgba(6, 17, 29, 0) 22%, rgba(6, 17, 29, 0) 60%, rgba(6, 17, 29, 0.35) 100%); }
+}

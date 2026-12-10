@@ -11,9 +11,9 @@ const SCALARS = ['e', 'i', 'o', 'fl', 's', 'mx'];
 
 // at: bölüm seçicisi, f: yapışkan (sticky) kaydırma aralığının oranı, v: ek ekran yüksekliği
 const FLIGHT = [
-  { at: '#hero', f: 0, v: 0, p: [1.8, 0.18, -1.3], r: [0.3, -0.5, 0.04], c: [0, 1.5, 7], t: [0, 0.25, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
-  { at: '#about', f: 0, v: -0.2, p: [1.7, 0.05, -0.4], r: [0.5, 0.35, 0.0], c: [0, 1.4, 7], t: [0, 0.2, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
-  { at: '#about', f: 0, v: 0.7, p: [1.7, 0.0, -0.3], r: [0.2, -0.3, 0.02], c: [0.6, 2.4, 7.0], t: [0.9, 0.0, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
+  { at: '#hero', f: 0, v: 0, ax: 1, p: [2.05, 0.18, -1.3], r: [0.3, -0.5, 0.04], c: [0, 1.5, 7], t: [0, 0.25, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
+  { at: '#about', f: 0, v: -0.2, ax: 1, p: [1.9, 0.05, -0.4], r: [0.5, 0.35, 0.0], c: [0, 1.4, 7], t: [0, 0.2, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
+  { at: '#about', f: 0, v: 0.7, ax: 1, p: [1.9, 0.0, -0.3], r: [0.2, -0.3, 0.02], c: [0.6, 2.4, 7.0], t: [0.9, 0.0, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
   { at: '#arge', f: 0.05, v: 0, p: [2.0, 0.05, -0.2], r: [0.05, -0.18, 0], c: [1.2, 2.3, 7.4], t: [0.7, -0.15, 0], e: 0, i: 0, o: 1, fl: 0, s: 0.8 },
   { at: '#arge', f: 0.38, v: 0, p: [2.0, 0.05, -0.2], r: [0, -0.15, 0], c: [1.3, 2.6, 7.2], t: [0.75, 0.0, 0], e: 1, i: 0, o: 1, fl: 0, s: 0.8 },
   { at: '#arge', f: 0.82, v: 0, p: [2.0, 0.05, -0.2], r: [0, -0.32, 0], c: [2.1, 2.5, 7.0], t: [0.75, 0.0, 0], e: 1, i: 0, o: 1, fl: 0, s: 0.8 },
@@ -153,6 +153,13 @@ export function createStage({ canvas, lite = false, onFrame }) {
       const top = el.getBoundingClientRect().top + window.scrollY;
       const span = Math.max(0, el.offsetHeight - vh);
       const base = { mx: mobile ? 0.12 : 1, ...k, ...(mobile && !feed && k.m ? k.m : {}) };
+      // ax: uçağın yatay konumu ekran genişliğine göre ölçeklenir; geniş ekranda sağa açılır,
+      // dar ekranda sağdaki irtifa rotasına binmez
+      if (k.ax && !mobile) {
+        const w = window.innerWidth;
+        const f = Math.min(1.3, Math.max(0.85, (w / vh / 1.6) * Math.min(1, w / 1600) ** 0.6));
+        base.p = [k.p[0] * f, k.p[1], k.p[2]];
+      }
       return { ...base, y: top + k.f * span + k.v * vh };
     }).filter(Boolean).sort((a, b) => a.y - b.y);
   }
