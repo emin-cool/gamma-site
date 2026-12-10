@@ -21,7 +21,8 @@ export function initCommon() {
     const a = ev.target.closest('a[href*="#"]');
     if (!a) return;
     const url = new URL(a.href, location.href);
-    if (url.pathname !== location.pathname && !(url.pathname === '/' && location.pathname.endsWith('/index.html'))) return;
+    const norm = (x) => x.replace(/index\.html$/, '');
+    if (norm(url.pathname) !== norm(location.pathname)) return;
     const target = document.querySelector(url.hash);
     if (!target) return;
     ev.preventDefault();
@@ -62,7 +63,7 @@ export function initCommon() {
   // Geçerli sayfayı işaretle
   document.querySelectorAll('.site-nav__links a').forEach((a) => {
     const p = new URL(a.href).pathname;
-    if (p !== '/' && location.pathname.startsWith(p.replace('.html', ''))) a.setAttribute('aria-current', 'page');
+    if (p !== import.meta.env.BASE_URL && location.pathname.startsWith(p.replace('.html', ''))) a.setAttribute('aria-current', 'page');
   });
 
   AOS.init({ once: true, duration: 700, easing: 'ease-out-cubic', offset: 60, disable: reducedMotion });
