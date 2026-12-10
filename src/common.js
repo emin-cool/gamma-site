@@ -66,7 +66,7 @@ export function initCommon() {
     if (p !== import.meta.env.BASE_URL && location.pathname.startsWith(p.replace('.html', ''))) a.setAttribute('aria-current', 'page');
   });
 
-  AOS.init({ once: true, duration: 700, easing: 'ease-out-cubic', offset: 60, disable: reducedMotion });
+  AOS.init({ once: true, duration: window.innerWidth < 720 ? 450 : 700, easing: 'ease-out-cubic', offset: 60, disable: reducedMotion });
   return { lenis };
 }
 

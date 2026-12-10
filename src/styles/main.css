@@ -350,9 +350,13 @@ main { position: relative; z-index: 3; }
   .hero__cue { display: none; }
   .chapter { padding-inline: 1rem; }
   /* Metin alt yarıda, uçak üst yarıda */
-  .chapter--about { align-items: flex-end; min-height: 160vh; padding-bottom: 12vh; }
+  .chapter--about { align-items: flex-end; min-height: 128vh; padding-bottom: 6vh; }
+  .chapter--arge { height: 300vh; }
+  .chapter--vision { height: 270vh; }
+  .chapter--route { height: 220vh; }
   .sticky { align-items: flex-end; padding-bottom: 1rem; }
-  .panel { max-width: none; width: 100%; padding: 1.3rem; border-radius: 16px; background: rgba(7, 21, 35, 0.8); }
+  .panel { max-width: none; width: 100%; padding: 1.3rem 1.25rem; border-radius: 18px; background: rgba(9, 24, 39, 0.94); box-shadow: 0 -18px 40px -12px rgba(3, 10, 18, 0.55); }
+  .panel h2 { font-size: clamp(1.9rem, 8.5vw, 2.4rem); }
   .panel--steps { max-height: 52svh; overflow: hidden; }
   .chapter--arge .panel p { font-size: 0.96rem; }
   .facts div { grid-template-columns: 1fr; gap: 0.1rem; }
@@ -361,13 +365,15 @@ main { position: relative; z-index: 3; }
   .callout__label { display: none; }
   .callout-lines { display: none; }
   .chapter--vision .sticky { align-items: center; }
+  .statement { padding: 1.4rem 1.2rem; border-radius: 18px; background: radial-gradient(closest-side, rgba(6, 16, 28, 0.72), rgba(6, 16, 28, 0.35)); }
   .statement p { font-size: 1.05rem; }
   .chapter--route .sticky { align-items: stretch; justify-content: flex-end; padding-bottom: 1.5rem; }
   .route { height: auto; }
   .route__path { display: none; }
-  .route__stops { position: relative; display: flex; flex-direction: column-reverse; gap: 0.9rem; padding: 1.1rem 1.1rem 1.1rem 2.4rem; background: rgba(7, 21, 35, 0.78); border: 1px solid var(--line); border-radius: 16px; backdrop-filter: blur(14px); }
+  .route__stops { position: relative; display: flex; flex-direction: column-reverse; gap: 0.9rem; padding: 1.1rem 1.1rem 1.1rem 2.4rem; background: rgba(9, 24, 39, 0.94); border: 1px solid var(--line); border-radius: 16px; backdrop-filter: blur(14px); }
   .route__stops::before { content: ''; position: absolute; left: 1.42rem; top: 1.6rem; bottom: 1.6rem; width: 2px; background: var(--line-strong); }
-  .waypoint, .waypoint:nth-child(n+4) { position: relative; left: auto; top: auto; width: auto; transform: none; padding: 0; text-align: left; }
+  .waypoint, .waypoint:nth-child(n+4) { position: relative; left: auto; top: auto; width: auto; transform: none; padding: 0; text-align: left; opacity: 0.55; }
+  .waypoint.is-reached { opacity: 1; }
   .waypoint::before, .waypoint:nth-child(n+4)::before { left: -1.3rem; right: auto; top: 0.2rem; }
   .waypoint time, .waypoint--top time { font-size: 1.25rem; margin: 0 0 0.1rem; }
   .waypoint p { font-size: 0.85rem; display: inline; }
@@ -375,7 +381,7 @@ main { position: relative; z-index: 3; }
   .waypoint strong { font-size: 0.88rem; }
   .route__intro { margin-bottom: 1rem; }
   .route__note { margin-top: 0.7rem; }
-  .section--projects { padding-top: 9rem; }
+  .section--projects { padding-top: 6rem; }
   .squads { grid-template-columns: 1fr; }
   .team-photo { aspect-ratio: 4 / 3; }
   .no-3d .hero-photo { width: 100%; height: 55svh; }

@@ -8,7 +8,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { createZenith } from './zenith.js';
 
 const KEYS = ['p', 'r', 'c', 't'];
-const SCALARS = ['e', 'i', 'o', 'fl', 's'];
+const SCALARS = ['e', 'i', 'o', 'fl', 's', 'mx'];
 
 // at: bölüm seçicisi, f: yapışkan (sticky) kaydırma aralığının oranı, v: ek ekran yüksekliği
 const FLIGHT = [
@@ -23,10 +23,10 @@ const FLIGHT = [
   { at: '#vision', f: 0.22, v: 0, p: [0, 0, 0], r: [0, 0, 0], c: [0.45, 0.01, 0], t: [-3, 0, 0], e: 0, i: 1, o: 1, fl: 0, s: 1 },
   { at: '#vision', f: 0.82, v: 0, p: [0, 0, 0], r: [0, 0, 0], c: [-0.72, 0.0, 0], t: [-3, 0, 0], e: 0, i: 1, o: 1, fl: 0, s: 1 },
   { at: '#vision', f: 0.95, v: 0, p: [0, 0, 0], r: [0, 0, 0], c: [-0.86, 0.0, 0], t: [-3, 0, 0], e: 0, i: 1, o: 1, fl: 1, s: 1 },
-  { at: '#achievements', f: 0, v: 0, p: [-3.8, -1.3, -3.2], r: [0.25, 0.2, 0.42], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 1, s: 1 },
-  { at: '#achievements', f: 0.08, v: 0, p: [-3.4, -1.05, -3.2], r: [0.25, 0.2, 0.4], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
-  { at: '#achievements', f: 1, v: 0, p: [3.9, 2.7, -5.5], r: [-0.15, 0.3, 0.3], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
-  { at: '#projects', f: 0, v: -0.1, p: [6, 3.2, -12], r: [-0.2, 0.35, 0.25], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 0, fl: 0, s: 1 },
+  { at: '#achievements', f: 0, v: 0, p: [-3.8, -1.3, -3.2], r: [0.25, 0.2, 0.42], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 1, s: 1, m: { p: [-3.2, 2.1, -3], mx: 1 } },
+  { at: '#achievements', f: 0.08, v: 0, p: [-3.4, -1.05, -3.2], r: [0.25, 0.2, 0.4], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, m: { p: [-2.6, 2.15, -3.1], mx: 1 } },
+  { at: '#achievements', f: 1, v: 0, p: [3.9, 2.7, -5.5], r: [-0.15, 0.3, 0.3], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, m: { p: [3.4, 3.0, -4.6], mx: 1 } },
+  { at: '#projects', f: 0, v: -0.1, p: [6, 3.2, -12], r: [-0.2, 0.35, 0.25], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 0, fl: 0, s: 1, m: { mx: 1 } },
 ];
 
 const smooth = (x) => x * x * (3 - 2 * x);
@@ -39,11 +39,13 @@ export function createStage({ canvas, lite = false, onFrame }) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.45;
+  scene.environmentIntensity = 0.5;
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 200);
 
@@ -51,7 +53,15 @@ export function createStage({ canvas, lite = false, onFrame }) {
   scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffc29a, 2.6);
   key.position.set(-5, 2.5, 4);
+  const KEY_OFF = key.position.clone();
+  key.castShadow = true;
+  key.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
+  Object.assign(key.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 0.5, far: 20 });
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.015;
+  key.shadow.radius = 3;
   scene.add(key);
+  scene.add(key.target);
   const rim = new THREE.DirectionalLight(0x86a8ff, 1.6);
   rim.position.set(4, 3, -6);
   scene.add(rim);
@@ -104,11 +114,12 @@ export function createStage({ canvas, lite = false, onFrame }) {
       if (!el) return null;
       const top = el.getBoundingClientRect().top + window.scrollY;
       const span = Math.max(0, el.offsetHeight - vh);
-      return { ...k, y: top + k.f * span + k.v * vh };
+      const base = { mx: mobile ? 0.12 : 1, ...k, ...(mobile && k.m ? k.m : {}) };
+      return { ...base, y: top + k.f * span + k.v * vh };
     }).filter(Boolean).sort((a, b) => a.y - b.y);
   }
 
-  const state = { p: [0, 0, 0], r: [0, 0, 0], c: [0, 0, 7], t: [0, 0, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 };
+  const state = { p: [0, 0, 0], r: [0, 0, 0], c: [0, 0, 7], t: [0, 0, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, mx: 1 };
   function sample(y) {
     if (!keys.length) return state;
     let a = keys[0], b = keys[0];
@@ -136,7 +147,7 @@ export function createStage({ canvas, lite = false, onFrame }) {
       tmpC.sub(tmpT).multiplyScalar(back).add(tmpT);
       const lift = 1.2 * m;
       // Uçağı yatayda ortala
-      const dx = (tmpT.x - s.p[0] * 0.12) * m;
+      const dx = (tmpT.x - s.p[0] * s.mx) * m * (1 - (s.mx - 0.12) / 0.88);
       tmpC.x -= dx; tmpT.x -= dx;
       tmpC.y -= lift; tmpT.y -= lift;
     }
@@ -163,7 +174,7 @@ export function createStage({ canvas, lite = false, onFrame }) {
     const s = sample(window.scrollY);
 
     const idle = (1 - s.e) * (1 - s.i);
-    plane.position.set(s.p[0] * (mobile ? 0.12 : 1), s.p[1] + Math.sin(time * 1.1) * 0.05 * idle, s.p[2]);
+    plane.position.set(s.p[0] * s.mx, s.p[1] + Math.sin(time * 1.1) * 0.05 * idle, s.p[2]);
     plane.rotation.set(s.r[0] + Math.sin(time * 0.7) * 0.03 * idle, s.r[1], s.r[2] + Math.sin(time * 0.9) * 0.015 * idle);
     plane.scale.setScalar(mobile ? Math.max(s.s, 0.92) * 0.92 : s.s);
     zenith.explode(s.e);
@@ -171,10 +182,14 @@ export function createStage({ canvas, lite = false, onFrame }) {
     zenith.setGlow(s.i);
     zenith.setInside(s.i);
     applyCamera(s);
+    key.target.position.copy(plane.position);
+    key.position.copy(plane.position).add(KEY_OFF);
+    const fov = mobile ? lerp(38, 74, s.i) : 32;
+    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
 
     cabin.intensity = s.i * 1.6;
-    hemi.intensity = 1.15 * (1 - s.i * 0.85);
-    key.intensity = 2.6 * (1 - s.i * 0.9);
+    hemi.intensity = 0.82 * (1 - s.i * 0.8);
+    key.intensity = 3.1 * (1 - s.i * 0.9);
     starMat.opacity = Math.min(1, Math.max(0, (window.scrollY / document.documentElement.scrollHeight - 0.35) * 3.2)) * (1 - s.i);
     airMat.opacity = 0.3 * (1 - s.i) * (1 - s.e * 0.7);
     const pos = airGeo.attributes.position.array;

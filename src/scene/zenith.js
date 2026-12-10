@@ -11,13 +11,13 @@ const xAt = (t) => X0 + L * t;
 
 // Gövde yarıçapı (t: 0 kuyruk → 1 burun)
 function radius(t) {
-  if (t < 0.55) {
-    const k = t / 0.55;
-    return 0.03 + 0.145 * (1 - Math.pow(1 - k, 2.2));
+  if (t < 0.5) {
+    const k = t / 0.5;
+    return 0.034 + 0.141 * (1 - Math.pow(1 - k, 2.0));
   }
-  if (t < 0.84) return 0.175 + 0.008 * ((t - 0.55) / 0.29);
+  if (t < 0.84) return 0.175 + 0.009 * Math.sin(Math.PI * (t - 0.5) / 0.68);
   const k = (t - 0.84) / 0.16;
-  return 0.183 * Math.pow(Math.max(0, 1 - k * k), 0.62);
+  return 0.1835 * Math.pow(Math.max(0, 1 - Math.pow(k, 2.6)), 0.42);
 }
 
 function profile(t0, t1, steps, scale = 1) {
@@ -63,22 +63,113 @@ function decalTexture(text) {
   return tex;
 }
 
+// Kompozit yüzey: hafif lekeli pürüzlülük (mükemmel CG parlaklığını kırar)
+function grainTexture(size = 256) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  const img = g.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const v = 150 + (Math.random() - 0.5) * 26;
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
+}
+
+// NACA 2412 benzeri profil (x: 0 hücum kenarı → 1 firar kenarı)
+const camber = (x) => (x < 0.4 ? (0.02 / 0.16) * (0.8 * x - x * x) : (0.02 / 0.36) * (0.2 + 0.8 * x - x * x));
+const thick = (x, t = 0.12) => 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4);
+
+/*
+ * Konik kanat: hücum kenarı düz, firar kenarı dışa doğru daralır, uç yuvarlanır.
+ * Malzeme grupları: 0 üst yüzey, 1 alt yüzey + kök kapağı.
+ * UV'ler metre/kare biriminde (dama deseni her yerde aynı boyda kalır).
+ */
+function wingGeometry({ side, xLE, root, tip, half, taperAt, segS, segC, sq = 0.1, t = 0.12 }) {
+  const pos = [], uv = [], idx = [];
+  const stations = [];
+  for (let j = 0; j <= segS; j++) stations.push((j / segS) * (half - 0.05));
+  for (let j = 1; j <= 5; j++) stations.push(half - 0.05 + (j / 5) * 0.05);
+  const chordAt = (z) => (z <= taperAt ? root : root + (tip - root) * ((z - taperAt) / (half - taperAt)));
+  const tf = (z) => (z <= half - 0.05 ? 1 : Math.sqrt(Math.max(0, 1 - ((z - (half - 0.05)) / 0.05) ** 2)));
+  const xs = [];
+  for (let i = 0; i <= segC; i++) xs.push((1 - Math.cos((Math.PI * i) / segC)) / 2);
+  const C = segC + 1;
+  const surface = (sgn) => {
+    const start = pos.length / 3;
+    for (const z of stations) {
+      const f = tf(z), c = chordAt(z) * (0.8 + 0.2 * f);
+      const lead = xLE - (chordAt(z) - c) * 0.5;
+      for (const x of xs) {
+        pos.push(lead - x * c, (camber(x) + sgn * thick(x, t) * f) * c, side * z);
+        uv.push(z / (2 * sq), (x * c) / (2 * sq));
+      }
+    }
+    const flip = (sgn < 0) !== (side < 0);
+    for (let j = 0; j < stations.length - 1; j++) {
+      for (let i = 0; i < segC; i++) {
+        const a = start + j * C + i, b = a + 1, c = a + C, d = c + 1;
+        if (flip) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c);
+      }
+    }
+    return start;
+  };
+  const geo = new THREE.BufferGeometry();
+  surface(1);
+  const topCount = (stations.length - 1) * segC * 6;
+  surface(-1);
+  // Kök kapağı (açılınca görünür)
+  const capStart = pos.length / 3;
+  for (const sgn of [1, -1]) for (const x of xs) {
+    pos.push(xLE - x * root, (camber(x) + sgn * thick(x, t)) * root, 0);
+    uv.push(0, 0);
+  }
+  for (let i = 0; i < segC; i++) {
+    const a = capStart + i, b = a + 1, c = capStart + C + i, d = c + 1;
+    if (side > 0) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c);
+  }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.addGroup(0, topCount, 0);
+  geo.addGroup(topCount, idx.length - topCount, 1);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Üstten bakışta yüzey şekli → kalınlıklı, kenarları yuvarlatılmış levha
+function roundedSlab(shape, depth, bevel) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 12 });
+  g.translate(0, 0, -depth / 2);
+  return g;
+}
+
 export function createZenith({ lite = false } = {}) {
   const seg = lite ? 28 : 56;
   const steps = lite ? 14 : 28;
 
+  const grain = grainTexture();
   const M = {
-    body: new THREE.MeshPhysicalMaterial({ color: 0xf1f1ec, roughness: 0.36, metalness: 0.02, clearcoat: 0.5, clearcoatRoughness: 0.35 }),
+    body: new THREE.MeshPhysicalMaterial({ color: 0xdcded9, roughness: 0.58, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.7, roughnessMap: grain }),
     inner: new THREE.MeshStandardMaterial({ color: 0x16222e, roughness: 0.85, side: THREE.BackSide }),
     gray: new THREE.MeshStandardMaterial({ color: 0xa3abb1, roughness: 0.5 }),
     carbon: new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.45, metalness: 0.3 }),
-    black: new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.35 }),
-    yellow: new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.4 }),
+    black: new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.45 }),
+    rubber: new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.9 }),
+    olive: new THREE.MeshPhysicalMaterial({ color: 0x5f665b, roughness: 0.62, clearcoat: 0.1, roughnessMap: grain }),
+    seam: new THREE.MeshStandardMaterial({ color: 0x8d918f, roughness: 0.7 }),
+    yellow: new THREE.MeshPhysicalMaterial({ color: 0xf0bd1c, roughness: 0.38, clearcoat: 0.4 }),
     signal: new THREE.MeshStandardMaterial({ color: 0xe34b14, roughness: 0.4, emissive: 0xe34b14, emissiveIntensity: 0.35 }),
     pcb: new THREE.MeshStandardMaterial({ color: 0x1f5a3c, roughness: 0.55 }),
     alu: new THREE.MeshStandardMaterial({ color: 0xb9c2c9, roughness: 0.3, metalness: 0.8 }),
     battery: new THREE.MeshStandardMaterial({ color: 0x23408f, roughness: 0.5 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x0b1a2a, roughness: 0.05, metalness: 0.1, clearcoat: 1 }),
+    dome: new THREE.MeshPhysicalMaterial({ color: 0x0d1014, roughness: 0.12, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }),
     wireA: new THREE.MeshStandardMaterial({ color: 0xe34b14, emissive: 0xe34b14, emissiveIntensity: 0.9, roughness: 0.5 }),
     wireB: new THREE.MeshStandardMaterial({ color: 0x3f7fd6, emissive: 0x3f7fd6, emissiveIntensity: 0.7, roughness: 0.5 }),
     disc: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }),
@@ -86,11 +177,13 @@ export function createZenith({ lite = false } = {}) {
   M.halo = new THREE.MeshBasicMaterial({ color: 0xff7a3d, transparent: true, opacity: 0.0 });
   M.carbonDS = M.carbon.clone();
   M.carbonDS.side = THREE.DoubleSide;
+  // Dama deseni UV'leri kare biriminde: doku tekrarı 1
   const checker = checkerTexture();
-  const checkerWing = checker.clone(); checkerWing.repeat.set(4.2, 17.5); checkerWing.needsUpdate = true;
-  const checkerStab = checker.clone(); checkerStab.repeat.set(2.2, 9); checkerStab.needsUpdate = true;
-  M.checkWing = new THREE.MeshStandardMaterial({ map: checkerWing, roughness: 0.45 });
-  M.checkStab = new THREE.MeshStandardMaterial({ map: checkerStab, roughness: 0.45 });
+  checker.magFilter = THREE.LinearFilter;
+  checker.anisotropy = 4;
+  const checkerStab = checker.clone(); checkerStab.repeat.set(1 / 0.12, 1 / 0.12); checkerStab.needsUpdate = true;
+  M.checkWing = new THREE.MeshPhysicalMaterial({ map: checker, roughness: 0.5, clearcoat: 0.15, roughnessMap: grain });
+  M.checkStab = new THREE.MeshPhysicalMaterial({ map: checkerStab, roughness: 0.5, clearcoat: 0.15 });
 
   const exterior = [];
   const root = new THREE.Group();
@@ -124,28 +217,34 @@ export function createZenith({ lite = false } = {}) {
   const nose = shell(T_MID1, 1, 0, Math.PI * 2, Math.ceil(steps * 0.5));
   root.add(midLow);
 
-  // Dikey kuyruk + yatay stabilize
+  // Dikey kuyruk: hücum kenarı geriye açılı, üstü düz, dümen ayrı yüzey
   const finShape = new THREE.Shape();
-  finShape.moveTo(0, 0); finShape.lineTo(0.36, 0); finShape.lineTo(0.16, 0.36); finShape.lineTo(0.03, 0.36); finShape.closePath();
-  const fin = new THREE.Mesh(new THREE.ExtrudeGeometry(finShape, { depth: 0.018, bevelEnabled: false }), M.body);
-  fin.position.set(X0 + 0.02, 0.03, -0.009);
+  finShape.moveTo(0, 0); finShape.lineTo(0.34, 0); finShape.lineTo(0.2, 0.37); finShape.lineTo(0.035, 0.38);
+  finShape.quadraticCurveTo(0.0, 0.38, 0.0, 0.34); finShape.closePath();
+  const fin = new THREE.Mesh(roundedSlab(finShape, 0.012, 0.006), M.body);
+  fin.position.set(X0 + 0.015, 0.02, 0);
   tail.add(fin);
   exterior.push(fin);
-  const finTip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.02), M.signal);
-  finTip.position.set(X0 + 0.12, 0.38, 0);
-  tail.add(finTip);
-  exterior.push(finTip);
+  const hinge = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.33, 0.026), M.seam);
+  hinge.position.set(X0 + 0.085, 0.215, 0);
+  hinge.rotation.z = 0.03;
+  tail.add(hinge);
+  exterior.push(hinge);
   const decalTex = decalTexture('İTÜ GAMMA');
   for (const side of [1, -1]) {
-    const decal = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.065), new THREE.MeshBasicMaterial({ map: decalTex, transparent: true, depthWrite: false }));
-    decal.position.set(X0 + 0.2, 0.14, 0.0105 * side);
+    const decal = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.05), new THREE.MeshBasicMaterial({ map: decalTex, transparent: true, depthWrite: false }));
+    decal.position.set(X0 + 0.2, 0.12, 0.0135 * side);
     if (side < 0) decal.rotation.y = Math.PI;
     tail.add(decal);
     exterior.push(decal);
   }
-  const stab = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.018, 0.92),
-    [M.body, M.body, M.checkStab, M.checkStab, M.body, M.body]);
-  stab.position.set(X0 + 0.15, 0.04, 0);
+  // Yatay stabilize (üstten bakış şekli, üstü dama desenli)
+  const stabShape = new THREE.Shape();
+  stabShape.moveTo(0.0, -0.47); stabShape.lineTo(0.2, -0.47); stabShape.lineTo(0.27, -0.03);
+  stabShape.lineTo(0.27, 0.03); stabShape.lineTo(0.2, 0.47); stabShape.lineTo(0.0, 0.47); stabShape.closePath();
+  const stab = new THREE.Mesh(roundedSlab(stabShape, 0.008, 0.005), [M.checkStab, M.body]);
+  stab.rotation.x = Math.PI / 2;
+  stab.position.set(X0 + 0.0, 0.035, 0);
   tail.add(stab);
   exterior.push(stab);
   for (const z of [0.05, -0.05]) {
@@ -227,7 +326,9 @@ export function createZenith({ lite = false } = {}) {
   comp('software', computer, { pos: [-0.42, 0.42, 0] }, 0.2);
 
   const gimbal = new THREE.Group();
-  gimbal.add(new THREE.Mesh(new THREE.SphereGeometry(0.075, lite ? 16 : 28, lite ? 12 : 20), M.black));
+  gimbal.add(new THREE.Mesh(new THREE.SphereGeometry(0.075, lite ? 20 : 36, lite ? 14 : 24), M.dome));
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.018, lite ? 20 : 36), M.black);
+  collar.position.y = 0.05; gimbal.add(collar);
   const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.04, 20), M.glass);
   lens.rotation.z = -Math.PI / 2; lens.position.set(0.07, -0.01, 0);
   gimbal.add(lens);
@@ -238,45 +339,63 @@ export function createZenith({ lite = false } = {}) {
   comp('vision', gimbal, { pos: [0.7, -0.22, 0] }, 0.15);
 
   /* --- Kanatlar (Mekanik) --- */
-  const CH = 0.44, SPAN = 1.78, WX = 0.3, WY = 0.195;
-  const spar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, SPAN * 2.05, 12), M.carbon);
+  const ROOT = 0.46, TIP = 0.3, HALF = 1.82, WX = 0.32, WY = 0.178;
+  const XLE = WX + ROOT / 2;
+  const spar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, HALF * 2.02, 12), M.carbon);
   spar.rotation.x = Math.PI / 2;
-  spar.position.set(WX + 0.04, WY, 0);
+  spar.position.set(XLE - ROOT * 0.3, WY + 0.022, 0);
   comp('mechanics', spar, { pos: [0, 0.32, 0] }, 0.05);
   anchors.mechanics.position.y = 1.25;
 
+  // Pervane kanadı: ince, uca doğru daralan, burulmuş
+  const bladeShape = new THREE.Shape();
+  bladeShape.moveTo(-0.012, 0.02);
+  bladeShape.quadraticCurveTo(-0.022, 0.09, -0.012, 0.19);
+  bladeShape.quadraticCurveTo(0, 0.205, 0.01, 0.19);
+  bladeShape.quadraticCurveTo(0.018, 0.09, 0.012, 0.02);
+  bladeShape.closePath();
+  const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.004, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 1, curveSegments: 10 });
+  bladeGeo.rotateY(Math.PI / 2);
+  const spinnerGeo = new THREE.LatheGeometry(
+    Array.from({ length: 9 }, (_, i) => { const k = i / 8; return new THREE.Vector2(0.034 * Math.sqrt(1 - k * k) + 0.0005, k * 0.075); }), 24);
+  spinnerGeo.rotateZ(-Math.PI / 2);
+
   const makeWing = (side) => {
     const w = new THREE.Group();
-    const top = side > 0 ? M.checkWing : M.gray;
-    const box = new THREE.Mesh(new THREE.BoxGeometry(CH, 0.034, SPAN), [M.body, M.body, top, M.body, M.body, M.body]);
-    box.position.z = side * (SPAN / 2 + 0.04);
-    w.add(box);
-    const le = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, SPAN, 12), M.body);
-    le.rotation.x = Math.PI / 2;
-    le.position.set(CH / 2, 0, side * (SPAN / 2 + 0.04));
-    w.add(le);
-    const tip = new THREE.Mesh(new THREE.BoxGeometry(CH * 0.9, 0.06, 0.012), M.signal);
-    tip.position.set(0, 0.01, side * (SPAN + 0.045));
-    w.add(tip);
-    // Motor gondolu + pervane
+    const topMat = side > 0 ? M.checkWing : M.olive;
+    const geo = wingGeometry({ side, xLE: XLE, root: ROOT, tip: TIP, half: HALF, taperAt: 0.95, segS: lite ? 14 : 28, segC: lite ? 12 : 22 });
+    const skin = new THREE.Mesh(geo, [topMat, M.body]);
+    w.add(skin);
+    // Kanatçık menteşe çizgisi (dış bölüm)
+    const ail = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.004, 0.7), M.seam);
+    ail.position.set(XLE - 0.27, 0.028, side * 1.3);
+    ail.rotation.y = side * 0.11;
+    w.add(ail);
+    // Motor gondolu + pervane (gövdeye yakın, hücum kenarının önünde)
     const nac = new THREE.Group();
-    const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.034, 0.24, 18), M.body);
-    pod.rotation.z = Math.PI / 2; nac.add(pod);
-    const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.08, 18), M.yellow);
-    spinner.rotation.z = -Math.PI / 2; spinner.position.x = 0.16; nac.add(spinner);
+    const podGeo = new THREE.LatheGeometry(
+      Array.from({ length: 13 }, (_, i) => { const k = i / 12; return new THREE.Vector2(Math.max(0.001, 0.04 * Math.sin(Math.PI * Math.min(1, k * 1.25 + 0.12)) + 0.008 * (1 - k)), -0.2 + k * 0.32); }), 24);
+    podGeo.rotateZ(-Math.PI / 2);
+    nac.add(new THREE.Mesh(podGeo, M.body));
+    const spinner = new THREE.Mesh(spinnerGeo, M.yellow);
+    spinner.position.x = 0.13; nac.add(spinner);
     const prop = new THREE.Group();
-    for (const s of [1, -1]) {
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.2, 0.03), M.black);
-      blade.position.y = s * 0.1; blade.rotation.y = 0.35 * s;
-      prop.add(blade);
+    for (const s2 of [0, Math.PI]) {
+      const holder = new THREE.Group();
+      holder.rotation.x = s2;
+      const b2 = new THREE.Mesh(bladeGeo, M.black);
+      b2.rotation.y = 0.32;
+      holder.add(b2);
+      prop.add(holder);
     }
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), M.disc);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.205, 40), M.disc);
     disc.rotation.y = Math.PI / 2; prop.add(disc);
-    prop.position.x = 0.135; nac.add(prop);
-    nac.position.set(CH / 2 + 0.02, -0.03, side * 0.62);
+    prop.position.x = 0.14; nac.add(prop);
+    nac.position.set(XLE - 0.06, 0.0, side * 0.5);
     w.add(nac);
     w.userData.prop = prop;
-    w.position.set(WX, WY, 0);
+    w.position.set(0, WY, 0);
+    w.rotation.x = -side * 0.025; // hafif dihedral
     return w;
   };
   const wingR = makeWing(1);
@@ -285,11 +404,48 @@ export function createZenith({ lite = false } = {}) {
   addPart(wingL, { pos: [0, 0.5, -0.9], rot: [0.08, 0, 0] }, 0.08);
   const props = [wingR.userData.prop, wingL.userData.prop];
 
-  // Gövde-kanat bağlantı kaporta (pylon)
-  const pylon = new THREE.Mesh(new THREE.BoxGeometry(CH * 0.8, 0.05, 0.16), M.body);
-  pylon.position.set(WX, WY - 0.03, 0);
+  // Kanat-gövde birleşim kaportası
+  const pylon = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), M.body);
+  pylon.scale.set(ROOT * 0.62, 0.05, 0.13);
+  pylon.position.set(WX - 0.02, WY - 0.012, 0);
   addPart(pylon, { pos: [0, 0.5, 0] }, 0.02);
   exterior.push(pylon);
+
+  // Sabit iniş takımı: iki ana teker + burun tekeri
+  const gear = new THREE.Group();
+  const wheelGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.026, 24);
+  wheelGeo.rotateX(Math.PI / 2);
+  const hubGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.03, 12);
+  hubGeo.rotateX(Math.PI / 2);
+  for (const z of [0.2, -0.2]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.26, 0.008), M.carbon);
+    leg.position.set(0.18, -0.25, z * 0.55);
+    leg.rotation.x = Math.sign(z) * -0.62;
+    gear.add(leg);
+    const wheel = new THREE.Mesh(wheelGeo, M.rubber);
+    wheel.position.set(0.18, -0.355, z * 1.05);
+    gear.add(wheel);
+    const hub = new THREE.Mesh(hubGeo, M.yellow);
+    hub.position.copy(wheel.position);
+    gear.add(hub);
+  }
+  const nLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.17, 8), M.alu);
+  nLeg.position.set(0.98, -0.245, 0);
+  gear.add(nLeg);
+  const nWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.02, 20).rotateX(Math.PI / 2), M.rubber);
+  nWheel.position.set(0.98, -0.33, 0);
+  gear.add(nWheel);
+  addPart(gear, { pos: [0, -0.45, 0] }, 0.1);
+  exterior.push(gear);
+
+  // Gölgeler: dış yüzeyler gölge atar ve alır
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (m.isMeshBasicMaterial || m === M.wireA || m === M.wireB) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+  });
 
   // Taşıma ölçeği: ilk açılışta biraz küçük
   root.scale.setScalar(1);
