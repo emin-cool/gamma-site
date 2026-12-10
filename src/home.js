@@ -76,6 +76,11 @@ window.__sectionTarget = (id) => {
   const el = sections[id];
   if (!el || root.classList.contains('no-3d')) return null;
   const top = el.getBoundingClientRect().top + window.scrollY;
+  if (id === 'projects') {
+    // Üç proje kartı tek ekranda: başlık menünün hemen altına gelsin
+    const h = el.querySelector('h2');
+    return h.getBoundingClientRect().top + window.scrollY - 110;
+  }
   if (!(id in DONE)) return null;
   return top + DONE[id] * Math.max(0, el.offsetHeight - vh());
 };

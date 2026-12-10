@@ -802,3 +802,18 @@ html, body { overflow-x: clip; }
 @media (max-width: 420px) { .site-nav__brand { gap: 0.45rem; font-size: 0.98rem; } .site-nav__brand img { width: 48px; } .lang-switch button { min-width: 34px; } }
 .altimeter { transition: opacity 0.35s, visibility 0.35s; }
 .at-footer .altimeter { opacity: 0; visibility: hidden; }
+
+/* =========================================================
+   Projeler: üç proje tek bakışta, yan yana
+   ========================================================= */
+@media (min-width: 900px) {
+  .projects { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2rem; }
+  .project--feature { grid-column: auto; display: flex; border-color: rgba(227, 75, 20, 0.45); }
+  .project--feature .project__media, .project__media { aspect-ratio: 16 / 9; min-height: 0; }
+  .project__body { padding: 1.4rem 1.5rem 1.6rem; }
+  .project__body h3, .project--feature h3 { font-size: clamp(1.5rem, 2vw, 1.9rem); font-style: italic; }
+  .project__body > p:not(.project__meta) { font-size: 0.98rem; }
+  .project__meta { margin-bottom: 0.7rem; }
+  .project__wins { margin-bottom: 1.3rem; }
+  .project__wins li { font-size: 0.9rem; }
+}
