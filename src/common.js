@@ -18,6 +18,27 @@ export function initCommon() {
     document.fonts?.ready.then(() => lenis.resize());
   }
 
+  // Bölüme atla: sayfa kendi "bitmiş hal" konumunu bildirebilir (window.__sectionTarget).
+  // Animasyonları tek tek gezmek yerine kısa bir perdeyle doğrudan oraya geçilir.
+  const veil = document.createElement('div');
+  veil.className = 'jump-veil';
+  document.body.appendChild(veil);
+  function targetY(el) {
+    const custom = window.__sectionTarget?.(el.id);
+    return custom ?? el.getBoundingClientRect().top + window.scrollY;
+  }
+  function jumpTo(el) {
+    const y = Math.max(0, targetY(el));
+    if (!lenis || reducedMotion) { window.scrollTo(0, y); return; }
+    if (Math.abs(y - window.scrollY) < window.innerHeight * 1.2) { lenis.scrollTo(y, { duration: 0.9 }); return; }
+    veil.classList.add('is-on');
+    setTimeout(() => {
+      lenis.scrollTo(y, { immediate: true, force: true });
+      requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('is-on')));
+    }, 260);
+  }
+  window.__jumpTo = jumpTo;
+
   // Sayfa içi bağlantılar (ör. /#about ana sayfadayken)
   document.addEventListener('click', (ev) => {
     const a = ev.target.closest('a[href*="#"]');
@@ -29,8 +50,7 @@ export function initCommon() {
     if (!target) return;
     ev.preventDefault();
     closeMenu();
-    if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.6 });
-    else target.scrollIntoView();
+    jumpTo(target);
     history.replaceState(null, '', url.hash);
     target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });

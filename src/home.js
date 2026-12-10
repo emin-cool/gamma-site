@@ -16,13 +16,13 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 /* --- Ekip önizlemesi --- */
 const squadList = $('[data-squads]');
 squadList.innerHTML = `
-  <li class="squad squad--captain" data-aos="fade-up">
+  <li class="squad squad--captain" data-slide="-1">
     <img class="squad__face" src="${photo(captain)}" alt="" width="64" height="64" loading="lazy">
     <div><h3>${captain.name}</h3><p>${captain.role}, ${captain.dept}</p></div>
   </li>` + squads.map((s) => {
   const members = allMembers(s);
   const leads = members.filter((m) => m.lead);
-  return `<li class="squad" data-aos="fade-up">
+  return `<li class="squad" data-slide="${squads.indexOf(s) % 2 ? -1 : 1}">
     <div class="squad__faces">${leads.map((m) => `<img src="${photo(m)}" alt="" width="52" height="52" loading="lazy">`).join('')}</div>
     <h3>${s.name}</h3>
     <p>${s.focus}</p>
@@ -67,6 +67,26 @@ const fmt = new Intl.NumberFormat('tr-TR');
 let lastAlt = -1;
 
 const feedUpdate = (!reducedMotion && webglOK()) ? initFeeds() : null;
+
+/* --- Tuşlar bölümün bitmiş haline götürür --- */
+const DONE = { about: 0.15, arge: 0.8, vision: 0.62, achievements: 0.94 };
+window.__sectionTarget = (id) => {
+  const el = sections[id];
+  if (!el || root.classList.contains('no-3d')) return null;
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  if (feedUpdate) {
+    // Mobil akış: bölümün yazısı uçağın altında, tamamen okunur halde başlasın
+    const head = el.querySelector('h2:not(.visually-hidden), h3');
+    if (!head || id === 'projects' || id === 'team') return null;
+    const y = head.getBoundingClientRect().top + window.scrollY - vh() * 0.47;
+    return y;
+  }
+  if (!(id in DONE)) return null;
+  return top + DONE[id] * Math.max(0, el.offsetHeight - vh());
+};
+if (location.hash && sections[location.hash.slice(1)]) {
+  window.addEventListener('load', () => setTimeout(() => window.__jumpTo?.(sections[location.hash.slice(1)]), 400));
+}
 
 function updateUI() {
   if (feedUpdate) feedUpdate();

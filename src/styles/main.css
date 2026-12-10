@@ -682,3 +682,28 @@ html, body { overflow-x: clip; }
   /* Metalik degrade başlık + gölge birlikte bulanık görünüyor; mobil akışta düz beyaz */
   .feed-mode #arge h2, .feed-mode #arge h3, .feed-mode .statement h3, .feed-mode #ach-title { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
 }
+
+/* Bölüme atlarken kısa perde */
+.jump-veil { position: fixed; inset: 0; z-index: 65; pointer-events: none; opacity: 0; background: radial-gradient(120% 90% at 50% 40%, #0c2034, #06111d); transition: opacity 0.26s ease; }
+.jump-veil.is-on { opacity: 1; transition-duration: 0.24s; }
+
+@media (max-width: 720px) {
+  /* Hakkımızda da kutusuz akış */
+  .feed-mode .chapter--about { min-height: 0; padding: 46vh 1.25rem 8vh; display: block; }
+  .feed-mode .chapter--about .panel { background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; max-width: none; }
+  .feed-mode #about { text-shadow: 0 1px 2px rgba(3, 10, 18, 0.9), 0 2px 22px rgba(3, 10, 18, 0.85); }
+  .feed-mode #about h2 { font-size: 2.5rem; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
+  .feed-mode #about p { font-size: 1.05rem; line-height: 1.6; color: var(--ink); }
+  .feed-mode .facts { border-top-color: rgba(227, 75, 20, 0.5); }
+  .feed-mode .facts div { padding-bottom: 0.9rem; border-bottom: 1px solid var(--line); }
+  .feed-mode .facts dd { font-size: 1.05rem; }
+
+  /* Bölümler arası ince ışıklı ayırıcı: bir sonraki başlık geliyor hissi */
+  .feed-mode #arge h2::before, .feed-mode .statement:first-child h3::before, .feed-mode #ach-title::before, .feed-mode #about h2::before {
+    content: ''; display: block; width: 2.5rem; height: 3px; border-radius: 2px; margin-bottom: 1rem;
+    background: linear-gradient(90deg, var(--signal), rgba(227, 75, 20, 0));
+  }
+  .feed-mode .feed-item, .feed-mode #about h2, .feed-mode #about p, .feed-mode .facts div { will-change: opacity, filter; }
+  /* Ekip kartları kayarak gelir */
+  .squad[data-slide] { will-change: transform, opacity; }
+}
