@@ -635,39 +635,50 @@ html, body { overflow-x: clip; }
 @keyframes menuFade { from { opacity: 0; } }
 
 /* =========================================================
-   MOBİL AKIŞ: tek kart yerine kaydırdıkça akan ayrı bloklar
+   MOBİL AKIŞ: kutusuz, sabitlenmeyen, düz akan metin
    ========================================================= */
 @media (max-width: 720px) {
-  .feed-mode .chapter--arge .sticky, .feed-mode .chapter--vision .sticky, .feed-mode .chapter--route .sticky { display: block; padding: 0; }
-  .feed-mode .feed-track { position: absolute; left: 1rem; right: 1rem; top: 0; max-height: none; overflow: visible; will-change: transform; }
-  /* Kart kabuklarını kaldır */
-  .feed-mode .feed-track.panel, .feed-mode .statements, .feed-mode .route__stops { background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 0; }
-  .feed-mode .feed-track.panel::before { display: none; }
-  .feed-mode .route__stops::before { display: none; }
-  .feed-mode .route__stops { flex-direction: column; gap: 0; }
-  .feed-mode .statements { display: block; opacity: 1 !important; }
-  .feed-mode .statement { opacity: 1 !important; transform: none !important; border: 0; padding: 0; }
-  .feed-mode .step { opacity: 1; visibility: visible; transform: none; transition: none; grid-area: auto; }
-  .feed-mode .panel--steps { display: block; }
-  .feed-mode .systems { margin: 0; gap: 0; display: block; }
+  .feed-mode .chapter--arge, .feed-mode .chapter--vision, .feed-mode .chapter--route { height: auto; min-height: 0; padding: 42vh 1.25rem 10vh; }
+  .feed-mode .chapter--arge .sticky, .feed-mode .chapter--vision .sticky, .feed-mode .chapter--route .sticky { position: static; height: auto; display: block; padding: 0; overflow: visible; }
+  .feed-mode .drift { display: none; }
 
-  /* Her blok kendi küçük cam kartı */
-  .feed-mode .feed-item { will-change: transform, opacity; opacity: 0; }
-  .feed-mode .step > p.feed-item, .feed-mode .statement p.feed-item, .feed-mode .systems li.feed-item, .feed-mode .waypoint.feed-item, .feed-mode .route__intro.feed-item {
-    display: block; margin: 0 0 0.75rem; padding: 1rem 1.1rem; border-radius: 16px;
-    background: rgba(9, 24, 39, 0.9); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 36px -20px rgba(0, 0, 0, 0.7);
+  /* Kart kabuklarını tamamen kaldır */
+  .feed-mode .panel, .feed-mode .statements, .feed-mode .route__stops {
+    background: none !important; border: 0; box-shadow: none; padding: 0; max-height: none; overflow: visible;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-radius: 0; transform: none !important; opacity: 1 !important;
   }
-  .feed-mode h2.feed-item, .feed-mode h3.feed-item { margin: 1.6rem 0 0.8rem; text-shadow: 0 2px 18px rgba(3, 10, 18, 0.8); }
-  .feed-mode .feed-track > h2.feed-item:first-child, .feed-mode .step:first-child h2.feed-item { margin-top: 0; }
-  .feed-mode .chapter--arge .panel p { font-size: 1rem; }
-  .feed-mode .statement h3 { font-size: 2rem; }
-  .feed-mode .statement p { font-size: 1rem; line-height: 1.55; }
-  .feed-mode .systems li.feed-item { display: grid; padding: 0.85rem 1rem; }
-  .feed-mode .systems span { font-size: 0.92rem; }
-  .feed-mode .waypoint.feed-item, .feed-mode .waypoint.feed-item:nth-child(n+4) { padding: 0.9rem 1rem 0.9rem 2.6rem; }
-  .feed-mode .waypoint::before, .feed-mode .waypoint:nth-child(n+4)::before { left: 1rem; top: 1.05rem; }
+  .feed-mode .panel::before { display: none; }
+  .feed-mode .panel--steps { display: block; }
+  .feed-mode .step { opacity: 1; visibility: visible; transform: none; transition: none; grid-area: auto; }
+  .feed-mode .step + .step { margin-top: 3rem; }
+  .feed-mode .statements { display: block; }
+  .feed-mode .statement { opacity: 1 !important; transform: none !important; border: 0; padding: 0; margin-bottom: 2.5rem; }
+  .feed-mode .systems li { transform: none !important; }
+
+  /* Gökyüzü üstünde okunur metin */
+  .feed-mode #arge, .feed-mode #vision, .feed-mode #achievements { text-shadow: 0 1px 2px rgba(3, 10, 18, 0.9), 0 2px 22px rgba(3, 10, 18, 0.85); }
+  .feed-mode #arge h2, .feed-mode #ach-title { font-size: 2.3rem; margin-bottom: 1rem; }
+  .feed-mode #arge h3, .feed-mode .statement h3 { font-size: 2rem; margin-bottom: 0.8rem; }
+  .feed-mode .chapter--arge .panel p, .feed-mode .statement p { font-size: 1.05rem; line-height: 1.6; color: var(--ink); }
+  .feed-mode .systems { gap: 1.1rem; margin-top: 1.4rem; }
+  .feed-mode .systems span { font-size: 0.95rem; color: var(--ink-2); }
+
+  /* Başarılar: düz zaman çizelgesi, 2020'den 2026'ya */
+  .feed-mode .route { height: auto; }
+  .feed-mode .route__stops { display: flex; flex-direction: column; gap: 1.6rem; padding-left: 2rem !important; position: relative; }
+  .feed-mode .route__stops::before { display: none; }
+  .feed-mode .waypoint, .feed-mode .waypoint:nth-child(n+4) { position: relative; left: auto; top: auto; width: auto; transform: none; padding: 0; text-align: left; opacity: 1; }
+  .feed-mode .waypoint::before, .feed-mode .waypoint:nth-child(n+4)::before { left: -1.95rem; right: auto; top: 0.3rem; }
   .feed-mode .waypoint.is-reached::before { background: var(--signal); border-color: #fff; box-shadow: 0 0 0 6px rgba(227, 75, 20, 0.22); }
-  .feed-mode .waypoint p { display: inline; }
-  .feed-mode .route__note { margin-top: 0.4rem; }
-  .feed-mode .route__intro { color: var(--ink); }
+  .feed-mode .waypoint time, .feed-mode .waypoint--top time { font-size: 1.8rem; margin: 0 0 0.2rem; }
+  .feed-mode .waypoint--top time { font-size: 2.2rem; }
+  .feed-mode .waypoint p { display: block; font-size: 0.95rem; margin: 0; }
+  .feed-mode .waypoint p::after { content: none; }
+  .feed-mode .waypoint strong { font-size: 1rem; }
+  .feed-mode .route__intro { font-size: 1.05rem; margin-bottom: 2rem; color: var(--ink); }
+  .feed-mode .route__note { margin-top: 2rem; }
+}
+@media (max-width: 720px) {
+  /* Metalik degrade başlık + gölge birlikte bulanık görünüyor; mobil akışta düz beyaz */
+  .feed-mode #arge h2, .feed-mode #arge h3, .feed-mode .statement h3, .feed-mode #ach-title { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
 }
