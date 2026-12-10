@@ -1,18 +1,20 @@
 /*
- * Mobil akış: AR-GE, Vizyon ve Başarılar mobilde sabitlenmez; yazı normal sayfa gibi
- * kutusuz, parmakla birebir akar. Uçak arkadaki sabit tuvalde uçmaya devam eder.
- * Tek efekt: yazı uçağın bölgesine (ekranın üstüne) yaklaşınca söner, alttan girerken
- * kelimeleri aydınlanır. Hiçbir şey konum değiştirmez, kaydırma hızı bozulmaz.
+ * Mobil akış: 3D uçak yok. Bölümler eski sitedeki gibi alt alta, ama her blok ekrana
+ * girerken bir kez, sırayla netleşerek yükselir. Kaydırmaya bağlı konum değişimi yok,
+ * parmak 1:1 akar. Paragraflar girince kelime kelime aydınlanır, başarılar listesinde
+ * soldaki rota çizgisi kaydırdıkça uzar.
  */
 import { setWords } from './fx.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
+export const isMobileFlow = () => window.matchMedia('(max-width: 720px)').matches;
+
 export function initFeeds() {
   const mq = window.matchMedia('(max-width: 720px)');
   if (!mq.matches) return null;
   mq.addEventListener('change', () => location.reload());
-  document.documentElement.classList.add('feed-mode');
+  document.documentElement.classList.add('feed-mode', 'm-flow');
 
   const sel = [
     '#about h2, #about p, #about .facts div',
@@ -21,22 +23,29 @@ export function initFeeds() {
     '#ach-title, .route__intro, .waypoint, .route__note',
   ].join(', ');
   const items = [...document.querySelectorAll(sel)];
-  const words = items.map((el) => (el.matches('[data-words="manual"]') ? el : null));
+  items.forEach((el) => el.classList.add('rv'));
+  const stops = document.querySelector('.route__stops');
 
+  let pending = items.slice();
   return function update() {
     const vh = window.innerHeight;
-    items.forEach((el, n) => {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < -50 || r.top > vh + 50) return;
-      const c = r.top + Math.min(r.height, 80) * 0.5;
-      // Uçağın bulunduğu üst bölgeye girince sön
-      // Alttan girerken bulanıktan netleşir, uçağın bölgesine yaklaşınca söner
-      const enter = clamp((vh * 1.0 - r.top) / (vh * 0.22));
-      const leave = clamp((c - vh * 0.34) / (vh * 0.12));
-      el.style.opacity = Math.min(leave, 0.25 + 0.75 * enter).toFixed(3);
-      el.style.filter = enter < 1 ? `blur(${((1 - enter) * 6).toFixed(1)}px)` : '';
-      if (words[n]) setWords(words[n], (vh * 0.98 - r.top) / (r.height * 0.6 + vh * 0.15));
-      if (el.classList.contains('waypoint')) el.classList.toggle('is-reached', r.top < vh * 0.82);
-    });
+    let stagger = 0;
+    if (pending.length) {
+      pending = pending.filter((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top > vh * 0.9) return true;
+        // Aynı anda girenler sırayla gelsin; atlanıp üstte kalanlar beklemeden
+        el.style.transitionDelay = r.bottom < 0 ? '0ms' : `${Math.min(stagger, 4) * 90}ms`;
+        stagger++;
+        el.classList.add('is-in');
+        if (el.matches('[data-words="manual"]')) setWords(el, 1);
+        if (el.classList.contains('waypoint')) el.classList.add('is-reached');
+        return false;
+      });
+    }
+    if (stops) {
+      const r = stops.getBoundingClientRect();
+      stops.style.setProperty('--rail', clamp((vh * 0.8 - r.top) / r.height).toFixed(3));
+    }
   };
 }

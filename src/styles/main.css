@@ -734,3 +734,50 @@ html, body { overflow-x: clip; }
   .page-home .stage { transition: none; }
   .no-3d .hero-photo { display: none; }
 }
+
+/* =========================================================
+   MOBİL AKIŞ (uçaksız): bölümler alt alta, her blok bir kez
+   sırayla netleşerek yükselir. Kaydırma 1:1, sabitleme yok.
+   ========================================================= */
+@media (max-width: 720px) {
+  .m-flow .stage, .m-flow .callouts, .m-flow .callout-lines, .m-flow .traffic, .m-flow .altimeter { display: none; }
+  .m-flow .chapter--about,
+  .m-flow .chapter--arge,
+  .m-flow .chapter--vision,
+  .m-flow .chapter--route { padding: 5.5rem 1.25rem 1.5rem; }
+  .m-flow .chapter--about { padding-top: 3.5rem; }
+  /* Bölüm geçişi: ortadan kenarlara sönen ince bir ufuk çizgisi */
+  .m-flow .chapter--arge, .m-flow .chapter--vision, .m-flow .chapter--route { position: relative; }
+  .m-flow .chapter--arge::after, .m-flow .chapter--vision::after, .m-flow .chapter--route::after {
+    content: ''; position: absolute; left: 1.25rem; right: 1.25rem; top: 2.6rem; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  }
+  .m-flow #arge, .m-flow #vision, .m-flow #achievements, .m-flow #about { text-shadow: none; }
+
+  /* Giriş: aşağıdan, bulanıktan netleşerek. translate ayrı özellik olduğu için
+     eski "transform: none !important" kurallarıyla çakışmaz. */
+  .m-flow .rv {
+    opacity: 0; translate: 0 26px; filter: blur(6px);
+    transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.9s ease;
+  }
+  .m-flow .rv.is-in { opacity: 1 !important; translate: 0 0; filter: none; }
+  .m-flow .waypoint.rv { opacity: 0; }
+  .m-flow h2.rv, .m-flow h3.rv { translate: 0 34px; }
+  /* Paragraflar girince kelimeler soldan sağa dalga halinde aydınlanır */
+  .m-flow [data-words="manual"] .w { transition: opacity 0.6s ease calc(var(--i) * 14ms + 0.15s); }
+  .m-flow .systems li.rv { translate: -22px 0; }
+  .m-flow .systems li.rv.is-in { translate: 0 0; }
+
+  /* Başarılar: soldaki rota çizgisi kaydırdıkça aşağı doğru uzar */
+  .m-flow .route__stops::before {
+    display: block; content: ''; position: absolute; left: 0.42rem; top: 0.6rem; bottom: 0.6rem; width: 2px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--signal), rgba(227, 75, 20, 0.15));
+    transform-origin: top; transform: scaleY(var(--rail, 0));
+  }
+  .m-flow .route__stops { padding-left: 2.1rem !important; }
+  .m-flow .waypoint::before, .m-flow .waypoint:nth-child(n+4)::before { left: -2.05rem; transition: background 0.4s, box-shadow 0.4s, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); transform: scale(0.6); }
+  .m-flow .waypoint.is-reached::before { transform: scale(1); }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .m-flow .rv { opacity: 1; translate: none; filter: none; transition: none; }
+}

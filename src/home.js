@@ -67,7 +67,7 @@ const stops = $$('.altimeter__stops a');
 const fmt = new Intl.NumberFormat('tr-TR');
 let lastAlt = -1;
 
-const feedUpdate = (!reducedMotion && webglOK()) ? initFeeds() : null;
+const feedUpdate = !reducedMotion ? initFeeds() : null;
 
 /* --- Tuşlar bölümün bitmiş haline götürür --- */
 const DONE = { about: 0.15, arge: 0.8, vision: 0.62, achievements: 0.94 };
@@ -75,13 +75,6 @@ window.__sectionTarget = (id) => {
   const el = sections[id];
   if (!el || root.classList.contains('no-3d')) return null;
   const top = el.getBoundingClientRect().top + window.scrollY;
-  if (feedUpdate) {
-    // Mobil akış: bölümün yazısı uçağın altında, tamamen okunur halde başlasın
-    const head = el.querySelector('h2:not(.visually-hidden), h3');
-    if (!head || id === 'projects' || id === 'team') return null;
-    const y = head.getBoundingClientRect().top + window.scrollY - vh() * 0.47;
-    return y;
-  }
   if (!(id in DONE)) return null;
   return top + DONE[id] * Math.max(0, el.offsetHeight - vh());
 };
@@ -90,15 +83,13 @@ if (location.hash && sections[location.hash.slice(1)]) {
 }
 
 const heroPhoto = $('[data-hero-photo]');
-const stageEl = $('.stage');
 const mobileHero = window.matchMedia('(max-width: 720px)').matches;
 
 function updateUI() {
   if (mobileHero) {
-    // Mobil açılış fotoğrafla: uçak, fotoğraf yukarı kayıp giderken belirir
+    // Mobil açılış fotoğrafla: kaydırınca fotoğraf yavaşça yukarı kayıp büyür
     const k = clamp(window.scrollY / vh());
     if (heroPhoto) heroPhoto.style.transform = `translate3d(0, ${(k * vh() * 0.35).toFixed(1)}px, 0) scale(${(1.04 + k * 0.08).toFixed(3)})`;
-    stageEl.style.opacity = clamp((k - 0.35) / 0.4).toFixed(3);
   }
   if (feedUpdate) feedUpdate();
   else updateChapters();
@@ -199,7 +190,8 @@ function webglOK() {
 const loop = () => { updateUI(); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
 
-if (reducedMotion || !webglOK()) {
+if (reducedMotion || !webglOK() || mobileHero) {
+  // Mobilde 3D uçak yok: sayfa eski sitedeki gibi bölüm bölüm akar
   root.classList.add('no-3d');
 } else {
   const lite = window.innerWidth < 900 || (navigator.hardwareConcurrency || 8) <= 4;
