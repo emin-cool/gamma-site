@@ -11,8 +11,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
   <link rel="preload" as="image" href="/img/projects/zenith.webp">
+  <script>try{if(sessionStorage.getItem('gamma-loaded'))document.documentElement.classList.add('skip-loader')}catch(e){}</script>
 </head>
 <body class="page-home">
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <img class="loader__mark" src="/img/logo-mark-mono.png" alt="" width="116" height="30">
+      <p class="loader__word">İTÜ GAMMA</p>
+      <div class="loader__track"><span data-loader-bar></span></div>
+      <p class="loader__alt"><span>İrtifa</span> <b data-loader-alt>0</b> m</p>
+    </div>
+  </div>
   <!-- @nav -->
 
   <div class="sky" aria-hidden="true"><div class="sky__glow"></div></div>
@@ -57,7 +66,7 @@
 
   <main id="main">
     <section id="hero" class="hero" aria-labelledby="hero-title">
-      <div class="hero__photo" aria-hidden="true"><img src="/img/gallery/gallery1.webp" alt="" fetchpriority="high" data-hero-photo></div>
+      <div class="hero__photo" aria-hidden="true"><img src="/img/hero-team.webp" alt="" fetchpriority="high" data-hero-photo width="1600" height="847"></div>
       <div class="hero__inner">
         <p class="hero__badge"><span aria-hidden="true"></span>TEKNOFEST 2026 Savaşan İHA birincisi</p>
         <h1 class="hero__title" id="hero-title"><span class="hero__itu">İTÜ</span> <span class="hero__gamma">GAMMA</span></h1>

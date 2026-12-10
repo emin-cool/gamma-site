@@ -36,12 +36,57 @@ AOS.refreshHard();
 document.querySelectorAll('.project__media img').forEach((img) => (img.dataset.parallax = '0.08'));
 initScrollFx();
 
+/* --- Yükleniyor ekranı: gerçek yüklemeye bağlı, irtifa 0'dan 1.000 m'ye --- */
+const loaderEl = $('.loader');
+const loaderSkip = root.classList.contains('skip-loader');
+const loadTasks = [];
+let loadDone = 0, shown = 0, loaderFinished = false;
+const loadStart = performance.now();
+function track(p) { loadTasks.push(p); Promise.resolve(p).catch(() => {}).then(() => { loadDone++; }); return p; }
+track(document.fonts ? document.fonts.ready : null);
+const heroImg = $('[data-hero-photo]');
+if (heroImg && heroImg.offsetParent !== null && !heroImg.complete) track(new Promise((r) => { heroImg.addEventListener('load', r, { once: true }); heroImg.addEventListener('error', r, { once: true }); }));
+let stageReady; const stagePromise = new Promise((r) => { stageReady = r; });
+function finishLoader() {
+  if (loaderFinished) return;
+  loaderFinished = true;
+  try { sessionStorage.setItem('gamma-loaded', '1'); } catch {}
+  root.classList.add('is-loaded');
+  playHeroIntro();
+  setTimeout(() => loaderEl?.remove(), 1200);
+}
+if (!loaderEl || loaderSkip) { loaderEl?.remove(); requestAnimationFrame(() => playHeroIntro()); loaderFinished = true; }
+else {
+  const bar = $('[data-loader-bar]'), alt = $('[data-loader-alt]');
+  let last = performance.now();
+  const tick = () => {
+    if (loaderFinished) return;
+    const now = performance.now(), dt = Math.min(250, now - last); last = now;
+    const target = loadTasks.length ? loadDone / loadTasks.length : 1;
+    const t = now - loadStart;
+    // Zamana bağlı yumuşak ilerleme: yavaş cihazda da ~0,3 sn'de hedefe yetişir
+    shown += (target - shown) * (reducedMotion ? 1 : 1 - Math.exp(-dt / 110));
+    if (target < 1) shown = Math.max(shown, Math.min(0.85, t / 5000));
+    bar.style.transform = `scaleX(${shown.toFixed(3)})`;
+    alt.textContent = Math.round(shown * 1000).toLocaleString('tr-TR');
+    if ((target >= 1 && shown > 0.99 && t > 900) || t > 5000) {
+      bar.style.transform = 'scaleX(1)'; alt.textContent = '1.000';
+      setTimeout(finishLoader, 180);
+      return;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 /* --- Hero girişi --- */
+function playHeroIntro() {
 if (!reducedMotion) {
   gsap.from('.hero__itu, .hero__gamma', { yPercent: 110, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.15 });
   gsap.from('.hero__badge, .hero__lede, .hero__actions, .hero__news', { y: 18, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.55 });
   gsap.from('.hero__cue', { opacity: 0, duration: 1, delay: 1.2 });
   gsap.from('.hero__photo', { opacity: 0, scale: 1.12, duration: 1.8, ease: 'power2.out' });
+}
 }
 
 /* --- Kaydırmaya bağlı arayüz --- */
@@ -201,17 +246,21 @@ function webglOK() {
 const loop = () => { updateUI(); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
 
+track(stagePromise);
 if (reducedMotion || !webglOK() || mobileHero) {
   // Mobilde 3D uçak yok: sayfa eski sitedeki gibi bölüm bölüm akar
   root.classList.add('no-3d');
+  stageReady();
 } else {
   const lite = window.innerWidth < 900 || (navigator.hardwareConcurrency || 8) <= 4;
   import('./scene/stage.js').then(({ createStage }) => {
     createStage({ canvas: $('.stage'), lite, onFrame });
     root.classList.add('has-3d');
+    requestAnimationFrame(() => requestAnimationFrame(stageReady));
   }).catch((err) => {
     console.error(err);
     root.classList.add('no-3d');
+    stageReady();
   });
   initTraffic({ hero: sections.hero, layer: $('.traffic') });
 }

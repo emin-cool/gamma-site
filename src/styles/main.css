@@ -853,3 +853,30 @@ html, body { overflow-x: clip; }
   .hero__photo { -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 100%); mask-image: linear-gradient(180deg, #000 52%, transparent 100%); }
   .hero__photo::after { background: linear-gradient(180deg, rgba(6, 17, 29, 0.55) 0%, rgba(6, 17, 29, 0) 22%, rgba(6, 17, 29, 0) 60%, rgba(6, 17, 29, 0.35) 100%); }
 }
+
+/* =========================================================
+   YÜKLENİYOR EKRANI: irtifa 0 → 1.000 m, sonra perde yukarı açılır
+   ========================================================= */
+.loader {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  background: radial-gradient(120% 80% at 50% 110%, #1d3a5c 0%, #0c2034 45%, #06111d 100%);
+  transition: clip-path 0.9s cubic-bezier(0.76, 0, 0.24, 1), visibility 0s linear 0.9s;
+  clip-path: inset(0 0 0 0);
+}
+.skip-loader .loader { display: none; }
+.is-loaded .loader { clip-path: inset(0 0 100% 0); visibility: hidden; }
+.loader__inner { display: grid; justify-items: center; gap: 0.9rem; width: min(320px, 72vw); transition: opacity 0.4s, transform 0.6s cubic-bezier(0.76, 0, 0.24, 1); }
+.is-loaded .loader__inner { opacity: 0; transform: translateY(-24px); }
+.loader__mark { width: 96px; height: auto; opacity: 0.95; animation: loader-glide 2.4s ease-in-out infinite; }
+.loader__word { margin: 0; font-weight: 870; font-stretch: 125%; font-style: italic; font-size: 1.35rem; letter-spacing: 0.02em; color: #fff; }
+.loader__track { position: relative; width: 100%; height: 2px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; margin-top: 0.6rem; }
+.loader__track span { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(227, 75, 20, 0.6), var(--signal)); transform-origin: left; transform: scaleX(0); box-shadow: 0 0 12px rgba(227, 75, 20, 0.6); }
+.loader__alt { margin: 0; width: 100%; display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.loader__alt span { margin-right: auto; }
+.loader__alt b { color: #fff; font-weight: 700; margin-right: 0.25rem; }
+@keyframes loader-glide { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .loader, .loader__inner { transition: opacity 0.3s, visibility 0s linear 0.3s; }
+  .is-loaded .loader { clip-path: none; opacity: 0; }
+  .loader__mark { animation: none; }
+}
