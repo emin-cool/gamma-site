@@ -85,7 +85,9 @@ window.__sectionTarget = (id) => {
   return top + DONE[id] * Math.max(0, el.offsetHeight - vh());
 };
 if (location.hash && sections[location.hash.slice(1)]) {
-  window.addEventListener('load', () => setTimeout(() => window.__jumpTo?.(sections[location.hash.slice(1)]), 400));
+  // Görseller ve yazı tipleri yüklenince sayfa boyu değişebilir: bir kez daha düzelt
+  const go = () => window.__jumpTo?.(sections[location.hash.slice(1)]);
+  window.addEventListener('load', () => { setTimeout(go, 400); setTimeout(go, 1300); });
 }
 
 const footEl = $('footer');
