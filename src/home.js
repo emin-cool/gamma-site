@@ -31,6 +31,7 @@ squadList.innerHTML = `
 
 AOS.refreshHard();
 
+document.querySelectorAll('.project__media img').forEach((img) => (img.dataset.parallax = '0.08'));
 initScrollFx();
 
 /* --- Hero girişi --- */
@@ -91,6 +92,7 @@ function updateUI() {
 
   const rp = clamp((progress(sections.achievements) - 0.08) / 0.8);
   routePath.style.strokeDashoffset = (1 - rp).toFixed(4);
+  if (drifts.route) drifts.route.style.transform = `translate3d(${(-progress(sections.achievements) * 55).toFixed(2)}%, 0, 0)`;
   waypoints.forEach((w, i) => w.classList.toggle('is-reached', rp >= (i + 0.15) / waypoints.length));
 
   const doc = document.documentElement.scrollHeight - vh();

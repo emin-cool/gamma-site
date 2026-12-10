@@ -4,6 +4,7 @@
  *  [data-words="manual"] aynısı, ama ilerlemeyi çağıran kod verir (sticky bölümler)
  *  [data-parallax="0.12"] görsel, sayfadan farklı hızda kayar
  *  [data-rise]           başlık kaydırmaya bağlı olarak aşağıdan yükselir
+ *  [data-slide="1|-1"]   kart kaydırdıkça yandan kayarak yerine oturur
  */
 import { reducedMotion } from './common.js';
 
@@ -35,6 +36,7 @@ export function initScrollFx(root = document) {
   const words = [...root.querySelectorAll('[data-words]')].map(splitWords).filter((el) => el.dataset.words !== 'manual');
   const parallax = [...root.querySelectorAll('[data-parallax]')];
   const rise = [...root.querySelectorAll('[data-rise]')];
+  const slide = [...root.querySelectorAll('[data-slide]')];
   root.querySelectorAll('[data-words="manual"]').forEach(splitWords);
 
   const tick = () => {
@@ -56,6 +58,14 @@ export function initScrollFx(root = document) {
       const p = clamp((vh - r.top) / (vh * 0.45));
       el.style.transform = `translate3d(0, ${((1 - p) * 46).toFixed(1)}px, 0)`;
       el.style.opacity = (0.15 + 0.85 * p).toFixed(3);
+    }
+    for (const el of slide) {
+      const r = el.getBoundingClientRect();
+      if (r.top > vh + 80 || r.bottom < -80) continue;
+      const p = clamp((vh - r.top) / (vh * 0.55));
+      const dir = Number(el.dataset.slide) || 1;
+      el.style.transform = `translate3d(${((1 - p) * 70 * dir).toFixed(1)}px, ${((1 - p) * 30).toFixed(1)}px, 0) rotate(${((1 - p) * 1.5 * dir).toFixed(2)}deg)`;
+      el.style.opacity = (0.1 + 0.9 * p).toFixed(3);
     }
     requestAnimationFrame(tick);
   };

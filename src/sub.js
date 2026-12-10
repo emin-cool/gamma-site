@@ -107,3 +107,19 @@ document.querySelectorAll('[data-yt]').forEach((frame) => {
 /* --- Başvuru formu yüklenince "Yükleniyor" yazısını kaldır --- */
 const form = document.querySelector('[data-form]');
 form?.addEventListener('load', () => document.querySelector('[data-form-loading]')?.remove());
+
+/* --- Başlık arkasında kaydırdıkça yana akan dev yazı --- */
+const heroBox = document.querySelector('.page-hero, .project-hero');
+if (heroBox && !reducedMotion) {
+  const word = heroBox.querySelector('h1')?.textContent.trim() || '';
+  const drift = document.createElement('div');
+  drift.className = 'drift drift--hero';
+  drift.setAttribute('aria-hidden', 'true');
+  drift.innerHTML = `<span>${word}</span><span>İTÜ GAMMA</span><span>${word}</span>`;
+  heroBox.appendChild(drift);
+  const move = () => {
+    drift.style.transform = `translate3d(${(-5 - window.scrollY * 0.06).toFixed(1)}%, 0, 0)`;
+    requestAnimationFrame(move);
+  };
+  move();
+}
