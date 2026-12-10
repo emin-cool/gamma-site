@@ -1,6 +1,8 @@
 // Alt sayfalar: ortak davranış + galeri ışık kutusu + YouTube tıklayınca yükleme.
 import AOS from 'aos';
-import { initCommon, icons } from './common.js';
+import { initCommon, icons, reducedMotion } from './common.js';
+import { initScrollFx } from './fx.js';
+import { gsap } from 'gsap';
 import { squads, captain, photo } from './data/team.js';
 
 initCommon();
@@ -39,6 +41,21 @@ if (teamRoot) {
 }
 
 AOS.refreshHard();
+
+/* --- Premium hareket: giriş, paralaks, kelime kelime okunan metin --- */
+document.querySelectorAll('.project-hero__bg img').forEach((img) => (img.dataset.parallax = '0.18'));
+document.querySelectorAll('.sub-section h2, .squad-block > header h2').forEach((h) => (h.dataset.rise = ''));
+document.querySelectorAll('.sub-section > .wrap > p:not(.form-fallback), .about-grid > div > p').forEach((p) => (p.dataset.words = ''));
+initScrollFx();
+if (!reducedMotion) {
+  const h1 = document.querySelector('.page-hero h1, .project-hero h1');
+  if (h1) {
+    h1.innerHTML = `<span class="mask"><span class="mask__in">${h1.innerHTML}</span></span>`;
+    gsap.from(h1.querySelector('.mask__in'), { yPercent: 105, duration: 1.1, ease: 'expo.out', delay: 0.1 });
+  }
+  gsap.from('.page-hero p, .project-hero p, .chips li, .back-link', { y: 16, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06, delay: 0.4 });
+  gsap.from('.project-hero__bg img', { scale: 1.15, duration: 2.2, ease: 'power2.out' });
+}
 
 /* --- Galeri ışık kutusu --- */
 const gallery = document.querySelector('[data-gallery]');

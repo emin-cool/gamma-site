@@ -3,6 +3,7 @@ import { initCommon, reducedMotion } from './common.js';
 import { initTraffic } from './traffic.js';
 import { squads, captain, photo, allMembers } from './data/team.js';
 import { gsap } from 'gsap';
+import { initScrollFx, setWords } from './fx.js';
 
 initCommon();
 const root = document.documentElement;
@@ -30,6 +31,8 @@ squadList.innerHTML = `
 
 AOS.refreshHard();
 
+initScrollFx();
+
 /* --- Hero girişi --- */
 if (!reducedMotion) {
   gsap.from('.hero__itu, .hero__gamma', { yPercent: 110, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.15 });
@@ -46,6 +49,11 @@ function progress(el) {
 const steps = $$('[data-step]');
 const statements = $$('[data-statement]');
 const statementsWrap = $('.statements');
+const argeWords = $$('.step[data-step="0"] [data-words]');
+const visionWords = $$('.statement [data-words]');
+const systemsItems = $$('.systems li');
+const drifts = Object.fromEntries($$('[data-drift]').map((d) => [d.dataset.drift, d]));
+const argePanel = $('.panel--steps');
 const waypoints = $$('.waypoint');
 const routePath = $('.route__path path');
 routePath.setAttribute('pathLength', '1');
@@ -60,6 +68,15 @@ function updateUI() {
   const ap = progress(sections.arge);
   const step = ap > 0.3 ? 1 : 0;
   steps.forEach((s, i) => s.classList.toggle('is-active', i === step));
+  // Kaydırdıkça: metin kelime kelime aydınlanır, sistemler sırayla kayarak gelir, dev yazı yana akar
+  argeWords.forEach((el, i) => setWords(el, (ap - 0.02 - i * 0.1) / 0.16));
+  systemsItems.forEach((li, i) => {
+    const k = clamp((ap - 0.36 - i * 0.09) / 0.12);
+    li.style.opacity = (0.08 + 0.92 * k).toFixed(3);
+    li.style.transform = `translate3d(${((1 - k) * -34).toFixed(1)}px, 0, 0)`;
+  });
+  if (argePanel) argePanel.style.transform = `translate3d(0, ${(-ap * 30).toFixed(1)}px, 0)`;
+  if (drifts.arge) drifts.arge.style.transform = `translate3d(${(-ap * 60).toFixed(2)}%, 0, 0)`;
 
   const vp = progress(sections.vision);
   statements.forEach((st, i) => {
@@ -68,6 +85,9 @@ function updateUI() {
     st.style.transform = `translateY(${((1 - k) * 24).toFixed(1)}px)`;
   });
   statementsWrap.style.opacity = clamp((vp - 0.08) / 0.12).toFixed(3);
+  visionWords.forEach((el, i) => setWords(el, (vp - 0.18 - i * 0.14) / 0.3));
+  statementsWrap.style.transform = `translate3d(0, ${((0.55 - vp) * 50).toFixed(1)}px, 0)`;
+  if (drifts.vision) drifts.vision.style.transform = `translate3d(${(-10 - vp * 55).toFixed(2)}%, 0, 0)`;
 
   const rp = clamp((progress(sections.achievements) - 0.08) / 0.8);
   routePath.style.strokeDashoffset = (1 - rp).toFixed(4);
