@@ -83,6 +83,7 @@ if (location.hash && sections[location.hash.slice(1)]) {
   window.addEventListener('load', () => setTimeout(() => window.__jumpTo?.(sections[location.hash.slice(1)]), 400));
 }
 
+const footEl = $('footer');
 const heroPhoto = $('[data-hero-photo]');
 const mobileHero = window.matchMedia('(max-width: 720px)').matches;
 
@@ -100,6 +101,8 @@ function updateUI() {
   if (drifts.arge) drifts.arge.style.transform = `translate3d(${(-progress(sections.arge) * 60).toFixed(2)}%, 0, 0)`;
   if (drifts.vision) drifts.vision.style.transform = `translate3d(${(-10 - progress(sections.vision) * 55).toFixed(2)}%, 0, 0)`;
   updateMeters();
+  // Altbilgiye gelince sağdaki irtifa rotası çekilir, içeriğin üstüne binmez
+  if (footEl) root.classList.toggle('at-footer', footEl.getBoundingClientRect().top < vh() * 0.92);
 }
 
 function updateChapters() {

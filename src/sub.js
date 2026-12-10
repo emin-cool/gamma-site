@@ -2,6 +2,10 @@
 import AOS from 'aos';
 import { initCommon, icons, reducedMotion, t, applyI18n } from './common.js';
 import { initScrollFx } from './fx.js';
+import { initReveal, isMobileFlow } from './feed.js';
+
+// Mobilde alt sayfalar da ana sayfa gibi akar: her blok ekrana girerken bir kez belirir
+const mobileFlow = !reducedMotion && isMobileFlow();
 import { gsap } from 'gsap';
 import { squads, captain, photo } from './data/team.js';
 
@@ -41,12 +45,13 @@ if (teamRoot) {
   applyI18n(teamRoot);
 }
 
+if (mobileFlow) document.querySelectorAll('[data-aos]').forEach((el) => el.removeAttribute('data-aos'));
 AOS.refreshHard();
 
 /* --- Premium hareket: giriş, paralaks, kelime kelime okunan metin --- */
 document.querySelectorAll('.project-hero__bg img').forEach((img) => (img.dataset.parallax = '0.18'));
-document.querySelectorAll('.sub-section h2, .squad-block > header h2').forEach((h) => (h.dataset.rise = ''));
-document.querySelectorAll('.sub-section > .wrap > p:not(.form-fallback), .about-grid > div > p').forEach((p) => (p.dataset.words = ''));
+if (!mobileFlow) document.querySelectorAll('.sub-section h2, .squad-block > header h2').forEach((h) => (h.dataset.rise = ''));
+document.querySelectorAll('.sub-section > .wrap > p:not(.form-fallback), .about-grid > div > p').forEach((p) => (p.dataset.words = mobileFlow ? 'manual' : ''));
 initScrollFx();
 if (!reducedMotion) {
   const h1 = document.querySelector('.page-hero h1, .project-hero h1');
@@ -124,4 +129,16 @@ if (heroBox && !reducedMotion) {
     requestAnimationFrame(move);
   };
   move();
+}
+
+/* --- Mobil akış --- */
+if (mobileFlow) {
+  const reveal = initReveal([
+    '.sub-section h2', '.sub-section > p', '.sub-section > .wrap > p', '.about-grid p', '.about-grid li',
+    '.capabilities li', '.summary', '.video', '.gallery button', '.other-projects a',
+    '.captain-card', '.squad-block > header', '.subgroup-title', '.member',
+    '.form-card', '.form-fallback', '.apply-aside li', '.apply-aside p',
+  ].join(', '));
+  const tick = () => { reveal(); requestAnimationFrame(tick); };
+  tick();
 }

@@ -800,3 +800,5 @@ html, body { overflow-x: clip; }
 @media (min-width: 1081px) { .site-nav__links { margin-left: auto; } }
 .site-nav__brand span { white-space: nowrap; }
 @media (max-width: 420px) { .site-nav__brand { gap: 0.45rem; font-size: 0.98rem; } .site-nav__brand img { width: 48px; } .lang-switch button { min-width: 34px; } }
+.altimeter { transition: opacity 0.35s, visibility 0.35s; }
+.at-footer .altimeter { opacity: 0; visibility: hidden; }

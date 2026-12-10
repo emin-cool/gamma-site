@@ -14,20 +14,30 @@ export function initFeeds() {
   const mq = window.matchMedia('(max-width: 720px)');
   if (!mq.matches) return null;
   mq.addEventListener('change', () => location.reload());
-  document.documentElement.classList.add('feed-mode', 'm-flow');
-
-  const sel = [
+  document.documentElement.classList.add('feed-mode');
+  const reveal = initReveal([
     '#about h2, #about p, #about .facts div',
     '#arge h2, #arge h3, #arge .step > p, #arge .systems li',
     '#vision .statement h3, #vision .statement p',
     '#ach-title, .route__intro, .waypoint, .route__note',
-  ].join(', ');
+  ].join(', '));
+  const stops = document.querySelector('.route__stops');
+  return function update() {
+    reveal();
+    if (stops) {
+      const r = stops.getBoundingClientRect();
+      stops.style.setProperty('--rail', clamp((window.innerHeight * 0.8 - r.top) / r.height).toFixed(3));
+    }
+  };
+}
+
+/** Mobilde verilen öğeler ekrana girince bir kez, sırayla netleşerek belirir. */
+export function initReveal(sel) {
+  document.documentElement.classList.add('m-flow');
   const items = [...document.querySelectorAll(sel)];
   items.forEach((el) => el.classList.add('rv'));
-  const stops = document.querySelector('.route__stops');
-
   let pending = items.slice();
-  return function update() {
+  return function reveal() {
     const vh = window.innerHeight;
     let stagger = 0;
     if (pending.length) {
@@ -42,10 +52,6 @@ export function initFeeds() {
         if (el.classList.contains('waypoint')) el.classList.add('is-reached');
         return false;
       });
-    }
-    if (stops) {
-      const r = stops.getBoundingClientRect();
-      stops.style.setProperty('--rail', clamp((vh * 0.8 - r.top) / r.height).toFixed(3));
     }
   };
 }
