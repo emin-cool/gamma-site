@@ -4,7 +4,6 @@
  * için durum doğrudan kaydırmadan türetilir (ileri-geri kaydırmada sapma olmaz).
  */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createZenith } from './zenith.js';
 
 const KEYS = ['p', 'r', 'c', 't'];
@@ -18,12 +17,13 @@ const FLIGHT = [
   { at: '#arge', f: 0.05, v: 0, p: [2.0, 0.05, -0.2], r: [0.05, -0.18, 0], c: [1.2, 2.3, 7.4], t: [0.7, -0.15, 0], e: 0, i: 0, o: 1, fl: 0, s: 0.8 },
   { at: '#arge', f: 0.38, v: 0, p: [2.0, 0.05, -0.2], r: [0, -0.15, 0], c: [1.3, 2.6, 7.2], t: [0.75, 0.0, 0], e: 1, i: 0, o: 1, fl: 0, s: 0.8 },
   { at: '#arge', f: 0.82, v: 0, p: [2.0, 0.05, -0.2], r: [0, -0.32, 0], c: [2.1, 2.5, 7.0], t: [0.75, 0.0, 0], e: 1, i: 0, o: 1, fl: 0, s: 0.8 },
-  { at: '#vision', f: 0, v: -0.15, p: [0, 0, 0], r: [0, 0, 0], c: [0.42, 1.35, 0.28], t: [0.3, -0.1, 0], e: 1, i: 0.1, o: 1, fl: 0, s: 1 },
-  { at: '#vision', f: 0.12, v: 0, p: [0, 0, 0], r: [0, 0, 0], c: [0.5, 0.02, 0], t: [-3, 0, 0], e: 0.45, i: 0.85, o: 1, fl: 0, s: 1 },
-  { at: '#vision', f: 0.22, v: 0, p: [0, 0, 0], r: [0, 0, 0], c: [0.45, 0.01, 0], t: [-3, 0, 0], e: 0, i: 1, o: 1, fl: 0, s: 1 },
-  { at: '#vision', f: 0.82, v: 0, p: [0, 0, 0], r: [0, 0, 0], c: [-0.72, 0.0, 0], t: [-3, 0, 0], e: 0, i: 1, o: 1, fl: 0, s: 1 },
-  { at: '#vision', f: 0.95, v: 0, p: [0, 0, 0], r: [0, 0, 0], c: [-0.86, 0.0, 0], t: [-3, 0, 0], e: 0, i: 1, o: 1, fl: 1, s: 1 },
-  { at: '#achievements', f: 0, v: 0, p: [-3.8, -1.3, -3.2], r: [0.25, 0.2, 0.42], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 1, s: 1, m: { p: [-3.2, 2.1, -3], mx: 1 } },
+  // Vizyon: uçak toparlanır, kameranın yanından yatışla süzülür ve sola tırmanır
+  { at: '#vision', f: 0, v: -0.35, p: [1.7, 0.25, -0.6], r: [0.2, -0.5, 0.02], c: [0.4, 1.0, 7], t: [0.5, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 0.95 },
+  { at: '#vision', f: 0.45, v: 0, p: [0.45, 1.55, 0.7], r: [0.7, 0.45, 0.06], c: [0, 0.6, 6.8], t: [0, 0.75, 0], e: 0, i: 0, o: 1, fl: 0, s: 1,
+    m: { p: [0.2, 1.35, 0.6] } },
+  { at: '#vision', f: 1, v: 0, p: [-3.2, 1.9, -2.2], r: [0.55, 1.05, 0.12], c: [0, 0.6, 7], t: [0, 0.5, 0], e: 0, i: 0, o: 1, fl: 0, s: 1,
+    m: { p: [-3.4, 2.4, -2.2], mx: 1 } },
+  { at: '#achievements', f: 0, v: 0, p: [-3.8, -1.3, -3.2], r: [0.25, 0.2, 0.42], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, m: { p: [-3.2, 2.1, -3], mx: 1 } },
   { at: '#achievements', f: 0.08, v: 0, p: [-3.4, -1.05, -3.2], r: [0.25, 0.2, 0.4], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, m: { p: [-2.6, 2.15, -3.1], mx: 1 } },
   { at: '#achievements', f: 1, v: 0, p: [3.9, 2.7, -5.5], r: [-0.15, 0.3, 0.3], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1, m: { p: [3.4, 3.0, -4.6], mx: 1 } },
   { at: '#projects', f: 0, v: -0.1, p: [6, 3.2, -12], r: [-0.2, 0.35, 0.25], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 0, fl: 0, s: 1, m: { mx: 1 } },
@@ -44,14 +44,30 @@ export function createStage({ canvas, lite = false, onFrame }) {
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  // Gökyüzü ortamı: üstte lacivert, ufukta turuncu; beyaz gövdede premium yansıma verir
+  const envScene = new THREE.Scene();
+  const envGeo = new THREE.SphereGeometry(10, 48, 24);
+  const envCol = [];
+  const cTop = new THREE.Color(0x3a5576), cHor = new THREE.Color(0xd8c4b4), cLow = new THREE.Color(0x30333a);
+  const pa = envGeo.attributes.position;
+  for (let n = 0; n < pa.count; n++) {
+    const y = pa.getY(n) / 10;
+    const c = y > 0 ? cHor.clone().lerp(cTop, Math.pow(y, 0.5)) : cHor.clone().lerp(cLow, Math.pow(-y, 0.6));
+    envCol.push(c.r * 1.25, c.g * 1.25, c.b * 1.25);
+  }
+  envGeo.setAttribute('color', new THREE.Float32BufferAttribute(envCol, 3));
+  envScene.add(new THREE.Mesh(envGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe2c8).multiplyScalar(4) }));
+  sun.position.set(-8, 1.5, 5);
+  envScene.add(sun);
+  scene.environment = pmrem.fromScene(envScene, 0.02).texture;
   scene.environmentIntensity = 0.5;
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 200);
 
   const hemi = new THREE.HemisphereLight(0xa9bdd6, 0x3b2619, 1.15);
   scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xffc29a, 2.6);
+  const key = new THREE.DirectionalLight(0xffdcc4, 2.6);
   key.position.set(-5, 2.5, 4);
   const KEY_OFF = key.position.clone();
   key.castShadow = true;

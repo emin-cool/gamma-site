@@ -45,6 +45,7 @@ function progress(el) {
 }
 const steps = $$('[data-step]');
 const statements = $$('[data-statement]');
+const statementsWrap = $('.statements');
 const waypoints = $$('.waypoint');
 const routePath = $('.route__path path');
 routePath.setAttribute('pathLength', '1');
@@ -61,10 +62,12 @@ function updateUI() {
   steps.forEach((s, i) => s.classList.toggle('is-active', i === step));
 
   const vp = progress(sections.vision);
-  const show = (a, b) => clamp(Math.min((vp - a) / 0.06, (b - vp) / 0.06));
-  statements[0].style.opacity = show(0.2, 0.52).toFixed(3);
-  statements[1].style.opacity = show(0.55, 0.86).toFixed(3);
-  statements.forEach((s) => s.classList.toggle('is-visible', Number(s.style.opacity) > 0.5));
+  statements.forEach((st, i) => {
+    const k = clamp((vp - 0.12 - i * 0.14) / 0.16);
+    st.style.opacity = k.toFixed(3);
+    st.style.transform = `translateY(${((1 - k) * 24).toFixed(1)}px)`;
+  });
+  statementsWrap.style.opacity = clamp((vp - 0.08) / 0.12).toFixed(3);
 
   const rp = clamp((progress(sections.achievements) - 0.08) / 0.8);
   routePath.style.strokeDashoffset = (1 - rp).toFixed(4);

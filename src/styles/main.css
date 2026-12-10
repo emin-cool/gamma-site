@@ -194,10 +194,10 @@ main { position: relative; z-index: 3; }
 
 /* Bölüm kabukları */
 .chapter { position: relative; padding-inline: clamp(1.5rem, 6vw, 6rem); }
-.chapter--about { min-height: 150vh; display: flex; align-items: center; }
-.chapter--arge { height: 360vh; }
-.chapter--vision { height: 320vh; }
-.chapter--route { height: 260vh; }
+.chapter--about { min-height: 120vh; display: flex; align-items: center; }
+.chapter--arge { height: 250vh; }
+.chapter--vision { height: 200vh; }
+.chapter--route { height: 200vh; }
 .sticky { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; }
 
 .panel {
@@ -232,11 +232,12 @@ main { position: relative; z-index: 3; }
 .callout__label b { display: block; color: var(--ink); font-size: 0.92rem; font-weight: 680; }
 .callout.is-left .callout__label { transform: translate(calc(-100% - 8px), -50%); }
 
-/* Vizyon / Misyon (gövdenin içi) */
-.chapter--vision .sticky { justify-content: center; }
-.statement { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(44rem, 100% - 3rem); text-align: center; opacity: 0; pointer-events: none; }
-.statement h3 { font-size: clamp(2.2rem, 5vw, 4rem); font-stretch: 122%; font-weight: 800; font-style: italic; margin-bottom: 1.2rem; }
-.statement p { margin-inline: auto; color: var(--ink); font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.55; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7); }
+/* Vizyon / Misyon: uçak üstte süzülür, iki ifade altta yan yana */
+.chapter--vision .sticky { align-items: flex-end; padding-bottom: clamp(2.5rem, 8vh, 5rem); }
+.statements { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); width: 100%; max-width: 1080px; }
+.statement { opacity: 0; padding-top: 1.4rem; border-top: 1px solid var(--line-strong); will-change: opacity, transform; }
+.statement h3 { font-size: clamp(2rem, 3.6vw, 3.2rem); font-stretch: 122%; font-weight: 800; font-style: italic; margin-bottom: 0.9rem; }
+.statement p { color: var(--ink); font-size: clamp(1.02rem, 1.3vw, 1.18rem); line-height: 1.6; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); max-width: 46ch; }
 
 /* Başarılar rotası */
 .chapter--route .sticky { flex-direction: column; align-items: stretch; justify-content: center; padding-top: var(--nav-h); }
@@ -322,6 +323,7 @@ main { position: relative; z-index: 3; }
 .no-3d .panel--steps { display: block; }
 .no-3d .chapter--vision .sticky { display: grid; gap: 2rem; }
 .no-3d .statement { text-align: left; width: auto; }
+.no-3d .statements { opacity: 1 !important; }
 .no-3d .waypoint { opacity: 1; }
 .no-3d .route__path path { stroke-dashoffset: 0; }
 
@@ -350,10 +352,10 @@ main { position: relative; z-index: 3; }
   .hero__cue { display: none; }
   .chapter { padding-inline: 1rem; }
   /* Metin alt yarıda, uçak üst yarıda */
-  .chapter--about { align-items: flex-end; min-height: 128vh; padding-bottom: 6vh; }
-  .chapter--arge { height: 300vh; }
-  .chapter--vision { height: 270vh; }
-  .chapter--route { height: 220vh; }
+  .chapter--about { align-items: flex-end; min-height: 112vh; padding-bottom: 6vh; }
+  .chapter--arge { height: 230vh; }
+  .chapter--vision { height: 190vh; }
+  .chapter--route { height: 190vh; }
   .sticky { align-items: flex-end; padding-bottom: 1rem; }
   .panel { max-width: none; width: 100%; padding: 1.3rem 1.25rem; border-radius: 18px; background: rgba(9, 24, 39, 0.94); box-shadow: 0 -18px 40px -12px rgba(3, 10, 18, 0.55); }
   .panel h2 { font-size: clamp(1.9rem, 8.5vw, 2.4rem); }
@@ -364,9 +366,11 @@ main { position: relative; z-index: 3; }
   .systems span { font-size: 0.9rem; }
   .callout__label { display: none; }
   .callout-lines { display: none; }
-  .chapter--vision .sticky { align-items: center; }
-  .statement { padding: 1.4rem 1.2rem; border-radius: 18px; background: radial-gradient(closest-side, rgba(6, 16, 28, 0.72), rgba(6, 16, 28, 0.35)); }
-  .statement p { font-size: 1.05rem; }
+  .statements { grid-template-columns: 1fr; gap: 1rem; padding: 1.2rem; border-radius: 18px; background: rgba(9, 24, 39, 0.94); }
+  .statement { padding-top: 0.9rem; }
+  .statement:first-child { padding-top: 0; border-top: 0; }
+  .statement h3 { font-size: 1.7rem; margin-bottom: 0.5rem; }
+  .statement p { font-size: 0.95rem; line-height: 1.5; text-shadow: none; }
   .chapter--route .sticky { align-items: stretch; justify-content: flex-end; padding-bottom: 1.5rem; }
   .route { height: auto; }
   .route__path { display: none; }
@@ -511,3 +515,47 @@ main { position: relative; z-index: 3; }
 @media (min-width: 1081px) {
   .page-home .wrap { width: min(1160px, 100% - 15rem); }
 }
+
+/* =========================================================
+   PREMIUM KATMAN: gren, vinyet, ince ışıklı kenarlar
+   ========================================================= */
+/* Film greni: düz dijital gradyanları kırar */
+body::after {
+  content: ''; position: fixed; inset: -50%; z-index: 70; pointer-events: none; opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } }
+
+/* Kenar vinyeti: uçağı ve metni ortaya çeker */
+.sky::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(2, 8, 15, 0.55) 100%); }
+.page-home .stage { -webkit-mask-image: radial-gradient(140% 110% at 50% 45%, #000 70%, transparent 100%); mask-image: radial-gradient(140% 110% at 50% 45%, #000 70%, transparent 100%); }
+
+/* Paneller: üstten ışık alan ince degrade çerçeve */
+.panel, .route__stops, .squad, .project, .captain-card, .form-card, .summary {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+}
+.panel::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04) 35%, rgba(227, 75, 20, 0.18) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Butonlar: derinlik + hover parıltısı */
+.button { position: relative; overflow: hidden; isolation: isolate; }
+.button--primary { background: linear-gradient(180deg, #d4480f, #b33a0c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 26px -10px rgba(227, 75, 20, 0.65); }
+.button--primary:hover { background: linear-gradient(180deg, #e0521a, #c2410e); }
+.button::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  transform: translateX(-120%); transition: transform 0.7s var(--ease-out);
+}
+.button:hover::after { transform: translateX(120%); }
+
+/* Bölüm başlıkları: hafif metalik ton */
+.panel h2, .chapter--route h2, .section h2, .statement h3 {
+  background: linear-gradient(180deg, #ffffff 30%, #c5cfda); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }

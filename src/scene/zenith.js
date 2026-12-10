@@ -81,6 +81,36 @@ function grainTexture(size = 256) {
   return tex;
 }
 
+function glowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,1)');
+  r.addColorStop(0.18, 'rgba(255,255,255,0.75)');
+  r.addColorStop(0.45, 'rgba(255,255,255,0.18)');
+  r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+// Dönen pervanenin bulanık izi: uçlara doğru yoğunlaşan halka
+function propDiscTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(128, 128, 18, 128, 128, 128);
+  r.addColorStop(0, 'rgba(20,22,26,0)');
+  r.addColorStop(0.35, 'rgba(20,22,26,0.10)');
+  r.addColorStop(0.82, 'rgba(20,22,26,0.22)');
+  r.addColorStop(0.93, 'rgba(240,189,28,0.1)');
+  r.addColorStop(1, 'rgba(20,22,26,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 // NACA 2412 benzeri profil (x: 0 hücum kenarı → 1 firar kenarı)
 const camber = (x) => (x < 0.4 ? (0.02 / 0.16) * (0.8 * x - x * x) : (0.02 / 0.36) * (0.2 + 0.8 * x - x * x));
 const thick = (x, t = 0.12) => 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4);
@@ -172,7 +202,7 @@ export function createZenith({ lite = false } = {}) {
     dome: new THREE.MeshPhysicalMaterial({ color: 0x0d1014, roughness: 0.12, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }),
     wireA: new THREE.MeshStandardMaterial({ color: 0xe34b14, emissive: 0xe34b14, emissiveIntensity: 0.9, roughness: 0.5 }),
     wireB: new THREE.MeshStandardMaterial({ color: 0x3f7fd6, emissive: 0x3f7fd6, emissiveIntensity: 0.7, roughness: 0.5 }),
-    disc: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }),
+    disc: new THREE.MeshBasicMaterial({ map: propDiscTexture(), transparent: true, side: THREE.DoubleSide, depthWrite: false }),
   };
   M.halo = new THREE.MeshBasicMaterial({ color: 0xff7a3d, transparent: true, opacity: 0.0 });
   M.carbonDS = M.carbon.clone();
@@ -404,6 +434,44 @@ export function createZenith({ lite = false } = {}) {
   addPart(wingL, { pos: [0, 0.5, -0.9], rot: [0.08, 0, 0] }, 0.08);
   const props = [wingR.userData.prop, wingL.userData.prop];
 
+  // Seyir ışıkları: sol kırmızı, sağ yeşil, kuyrukta beyaz flaş
+  const glowTex = glowTexture();
+  const lights = [];
+  const navLight = (parent, pos, color, size) => {
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), new THREE.MeshBasicMaterial({ color }));
+    bulb.position.set(...pos);
+    parent.add(bulb);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    sprite.scale.setScalar(size);
+    sprite.position.copy(bulb.position);
+    parent.add(sprite);
+    lights.push({ sprite, bulb, size });
+    return sprite;
+  };
+  navLight(wingR, [XLE - 0.12, 0.012, HALF - 0.005], 0x3dff8a, 0.22);
+  navLight(wingL, [XLE - 0.12, 0.012, -(HALF - 0.005)], 0xff3b30, 0.22);
+  const strobe = navLight(tail, [X0 + 0.06, 0.41, 0], 0xffffff, 0.3);
+
+  // Pitot tüpü (sol kanat altı)
+  const pitot = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.2, 8), M.alu);
+  pitot.rotation.z = Math.PI / 2;
+  pitot.position.set(XLE + 0.04, -0.012, -1.05);
+  wingL.add(pitot);
+
+  // GPS çıkıntısı ve telemetri antenleri (gövde üstü/altı)
+  const hump = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.body);
+  hump.scale.set(0.07, 0.025, 0.05);
+  hump.position.set(-0.28, radius(0.39) - 0.004, 0);
+  tail.add(hump);
+  exterior.push(hump);
+  for (const [x, z] of [[-0.42, 0.0], [-0.55, 0.0]]) {
+    const whip = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.004, 0.13, 6), M.black);
+    whip.position.set(x, -radius((x - X0) / L) - 0.06, z);
+    whip.rotation.z = -0.35;
+    tail.add(whip);
+    exterior.push(whip);
+  }
+
   // Kanat-gövde birleşim kaportası
   const pylon = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), M.body);
   pylon.scale.set(ROOT * 0.62, 0.05, 0.13);
@@ -463,8 +531,16 @@ export function createZenith({ lite = false } = {}) {
   }
   explode(0);
 
+  let clockT = 0;
   function spin(dt, speed = 1) {
+    clockT += dt;
     for (const p of props) p.rotation.x += dt * 38 * speed;
+    // Flaş: 1,2 sn'de bir çift çakma
+    const ph = clockT % 1.2;
+    const on = ph < 0.06 || (ph > 0.16 && ph < 0.22);
+    strobe.material.opacity = on ? 1 : 0;
+    // Seyir ışıkları hafif nefes alır
+    for (const l of lights) if (l.sprite !== strobe) l.sprite.scale.setScalar(l.size * (0.92 + 0.08 * Math.sin(clockT * 2.4)));
   }
 
   function setGlow(v) {

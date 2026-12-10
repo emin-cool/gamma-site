@@ -14,6 +14,8 @@ export function initCommon() {
     const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
     requestAnimationFrame(raf);
     if (import.meta.env.DEV) window.__lenis = lenis;
+    window.addEventListener('load', () => lenis.resize());
+    document.fonts?.ready.then(() => lenis.resize());
   }
 
   // Sayfa içi bağlantılar (ör. /#about ana sayfadayken)
