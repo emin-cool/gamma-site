@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İTÜ GAMMA | Otonom İHA Takımı</title>
+  <meta name="description" content="İTÜ GAMMA, İstanbul Teknik Üniversitesi'nin Savaşan İHA ve Sürü İHA sistemleri geliştiren otonom İHA takımı. TEKNOFEST 2026 Savaşan İHA birincisi.">
+  <meta name="theme-color" content="#0e2439">
+  <link rel="icon" href="/img/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
+  <link rel="preload" as="image" href="/img/projects/zenith.webp">
+</head>
+<body class="page-home">
+  <!-- @nav -->
+
+  <div class="sky" aria-hidden="true"><div class="sky__glow"></div></div>
+  <div class="traffic" aria-hidden="true">
+    <div class="traffic__lock" data-lock>
+      <span class="traffic__corner"></span><span class="traffic__corner"></span><span class="traffic__corner"></span><span class="traffic__corner"></span>
+      <span class="traffic__readout" data-lock-label>Kilit 4,0 sn</span>
+    </div>
+    <svg class="traffic__hunter" data-hunter viewBox="0 0 40 40"><use href="#plane-silhouette"/></svg>
+  </div>
+  <canvas class="stage" aria-hidden="true"></canvas>
+  <div class="hero-photo" aria-hidden="true"><img src="/img/projects/zenith.webp" alt=""></div>
+  <svg class="callout-lines" aria-hidden="true"></svg>
+  <div class="callouts" aria-hidden="true">
+    <div class="callout" data-anchor="software" data-dir="-1,-0.7"><span class="callout__dot">1</span><span class="callout__label"><b>Görev bilgisayarı</b>Yazılım ekibi</span></div>
+    <div class="callout" data-anchor="vision" data-dir="-0.5,1"><span class="callout__dot">2</span><span class="callout__label"><b>Kamera ve gimbal</b>Yazılım ekibi</span></div>
+    <div class="callout" data-anchor="avionics" data-dir="0.8,-0.9"><span class="callout__dot">3</span><span class="callout__label"><b>Uçuş kontrolcüsü</b>Aviyonik ekibi</span></div>
+    <div class="callout" data-anchor="mechanics" data-dir="0.9,0.6"><span class="callout__dot">4</span><span class="callout__label"><b>Karbon kiriş ve gövde</b>Mekanik ekibi</span></div>
+  </div>
+  <div class="flash" aria-hidden="true"></div>
+
+  <nav class="altimeter" aria-label="Sayfa içi rota">
+    <p class="altimeter__readout"><span>İrtifa</span><strong data-alt>0</strong> m</p>
+    <div class="altimeter__track"><span class="altimeter__fill" data-alt-fill></span></div>
+    <ol class="altimeter__stops">
+      <li><a href="#hero">Kalkış</a></li>
+      <li><a href="#about">Hakkımızda</a></li>
+      <li><a href="#arge">AR-GE</a></li>
+      <li><a href="#vision">Vizyon</a></li>
+      <li><a href="#achievements">Başarılar</a></li>
+      <li><a href="#projects">Projeler</a></li>
+      <li><a href="#team">Takım</a></li>
+    </ol>
+  </nav>
+  <div class="progress" aria-hidden="true"><span data-progress></span></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="plane-silhouette" viewBox="0 0 40 40">
+      <path d="M38 20c0-1-1.2-1.6-2.6-1.6H25.8L16.4 4.6h-3.2l4.6 13.8H9.4L6 13.6H3.6l2 6.4-2 6.4H6l3.4-4.8h8.4l-4.6 13.8h3.2l9.4-13.8h9.6C36.8 21.6 38 21 38 20Z"/>
+    </symbol>
+  </svg>
+
+  <main id="main">
+    <section id="hero" class="hero" aria-labelledby="hero-title">
+      <div class="hero__inner">
+        <h1 class="hero__title" id="hero-title"><span class="hero__itu">İTÜ</span> <span class="hero__gamma">GAMMA</span></h1>
+        <p class="hero__lede">Geleceğin havacılık teknolojilerini geliştiriyoruz.</p>
+        <div class="hero__actions">
+          <a class="button button--primary" href="/basvuru.html">Başvuru yap</a>
+          <a class="button button--ghost" href="#about">Hakkımızda</a>
+        </div>
+        <a class="hero__news" href="/projeler/zenith.html">
+          <span class="hero__news-mark" aria-hidden="true"></span>
+          Zenith ile TEKNOFEST 2026 Savaşan İHA Yarışması'nı birinci tamamladık.
+        </a>
+      </div>
+      <p class="hero__cue" aria-hidden="true"><span></span>Kaydırdıkça Zenith'in içine gireceksin</p>
+    </section>
+
+    <section id="about" class="chapter chapter--about" aria-labelledby="about-title">
+      <div class="panel">
+        <h2 id="about-title">Hakkımızda</h2>
+        <p>İTÜ Gamma Takımı, 2019 yılında İstanbul Teknik Üniversitesi bünyesinde kurulmuş bir öğrenci proje takımıdır. Savaşan İHA ve Sürü İHA alanlarında yarışmaya hazır sistemler geliştirirken otonom uçuş, yapay zekâ ve çoklu araç koordinasyonu üzerine Ar-Ge çalışmaları yürütür.</p>
+        <p>Yarışmaları yalnızca bir sonuç olarak değil; ekip üyelerinin tasarım, üretim, test ve saha tecrübesi kazandığı bir basamak olarak görüyoruz.</p>
+        <dl class="facts">
+          <div><dt>Kuruluş</dt><dd>2019, Ayazağa</dd></div>
+          <div><dt>Yarışma alanları</dt><dd>Savaşan İHA, Sürü İHA</dd></div>
+          <div><dt>Ekipler</dt><dd>Yazılım, Mekanik, Aviyonik, Kurumsal İletişim</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="arge" class="chapter chapter--arge" aria-labelledby="arge-title">
+      <div class="sticky">
+        <div class="panel panel--steps" data-steps>
+          <div class="step is-active" data-step="0">
+            <h2 id="arge-title">AR-GE yaklaşımımız</h2>
+            <p>İTÜ'de faaliyet gösteren takımımız, Teknik Üniversite kültürünün bir temsilcisi olarak yarışmacı ruhunu bir amaç olarak değil, takım üyelerinin kendi gelişimlerini sağlayabileceği AR-GE faaliyetleri için önemli bir araç ve pratik çalışma alanı olarak görmektedir.</p>
+            <p>Bu doğrultuda, Sürü İHA ve Savaşan İHA alanlarında edindiğimiz tecrübelerle yenilikçi çözümler geliştiriyor, bu deneyimi yeni projelere taşıyarak özgün sistemler geliştirmeyi hedefliyoruz.</p>
+          </div>
+          <div class="step" data-step="1">
+            <h3>Zenith'in içinde</h3>
+            <p>Gövdeyi açınca her ekibin işi tek bir platformda buluşuyor.</p>
+            <ol class="systems">
+              <li><b>Görev bilgisayarı</b><span>Yazılım ekibi. Otonom uçuş, hedef tespiti ve takibi.</span></li>
+              <li><b>Kamera ve gimbal</b><span>Yazılım ekibi. Görüntü işleme ve otonom kilitlenme.</span></li>
+              <li><b>Uçuş kontrolcüsü</b><span>Aviyonik ekibi. Uçuş kontrol, güç dağıtımı ve telemetri.</span></li>
+              <li><b>Karbon kiriş ve gövde</b><span>Mekanik ekibi. Tasarım, analiz ve üretim.</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vision" class="chapter chapter--vision" aria-labelledby="vision-title">
+      <div class="sticky">
+        <h2 id="vision-title" class="visually-hidden">Vizyon ve misyon</h2>
+        <div class="statement" data-statement="0">
+          <h3>Vizyonumuz</h3>
+          <p>Sürdürülebilir bir eğitim, gelişim ve proje kültürü oluşturarak bizlerin, Teknik Üniversitemizin ve ülkemizin gelişimine maksimum fayda sağlamak ve üyelerimizin dünya çapında rekabet edebilen, sorumluluk alan mühendisler olarak yetişmesine katkı sağlamak.</p>
+        </div>
+        <div class="statement" data-statement="1">
+          <h3>Misyonumuz</h3>
+          <p>Otonom hava araçları için özgün sistemler geliştirmek; üretilen bilgiyi yeni ekip üyelerine aktararak üniversitemizin teknolojik ve bilimsel çalışmalarına değer katmak.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="achievements" class="chapter chapter--route" aria-labelledby="ach-title">
+      <div class="sticky">
+        <h2 id="ach-title">Başarılarımız</h2>
+        <p class="route__intro">2020'deki ilk simülasyon yarışmasından 2026 birinciliğine.</p>
+        <div class="route">
+          <svg class="route__path" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M60 520 C 180 500, 230 420, 290 410 S 420 330, 480 320 S 620 230, 690 220 S 830 110, 900 90" />
+          </svg>
+          <ol class="route__stops">
+            <li class="waypoint" style="--x:6%;--y:86.6%">
+              <time>2020</time><p>Sürü İHA Simülasyon Yarışması</p><strong>Dördüncülük ödülü</strong>
+            </li>
+            <li class="waypoint" style="--x:29%;--y:68.3%">
+              <time>2022</time><p>Sürü Robotlar Yarışması</p><strong>Üçüncülük ödülü ve En İyi Sunum ödülü</strong>
+            </li>
+            <li class="waypoint" style="--x:48%;--y:53.3%">
+              <time>2023</time><p>Karma Sürü Robotlar Yarışması</p><strong>İkincilik ödülü</strong>
+            </li>
+            <li class="waypoint" style="--x:69%;--y:36.6%">
+              <time>2025</time><p>Savaşan İHA Yarışması</p><strong>Finalist</strong>
+            </li>
+            <li class="waypoint waypoint--top" style="--x:90%;--y:15%">
+              <time>2026</time><p>Savaşan İHA Yarışması</p><strong>Birincilik</strong>
+            </li>
+          </ol>
+        </div>
+        <p class="route__note">Tüm dereceler TEKNOFEST yarışmalarında alındı.</p>
+      </div>
+    </section>
+
+    <section id="projects" class="section section--projects" aria-labelledby="projects-title">
+      <div class="wrap">
+        <h2 id="projects-title">Projelerimiz</h2>
+        <div class="projects">
+          <article class="project project--feature" data-aos="fade-up">
+            <a class="project__media" href="/projeler/zenith.html" tabindex="-1">
+              <img src="/img/projects/zenith.webp" alt="Zenith sabit kanat İHA platformu" loading="lazy" width="1200" height="800">
+            </a>
+            <div class="project__body">
+              <h3><a href="/projeler/zenith.html">ZENITH</a></h3>
+              <p class="project__meta">Savaşan İHA, 2026</p>
+              <p>Takımımızın Savaşan İHA kategorisi için geliştirdiği güncel sabit kanat platformu.</p>
+              <ul class="project__wins"><li>TEKNOFEST 2026 Savaşan İHA Birinciliği</li></ul>
+              <a class="text-link" href="/projeler/zenith.html">Projeyi incele</a>
+            </div>
+          </article>
+          <article class="project" data-aos="fade-up">
+            <a class="project__media" href="/projeler/suru-iha.html" tabindex="-1">
+              <img src="/img/projects/suru-iha.webp" alt="Birlikte uçan Sürü İHA platformları" loading="lazy" width="1200" height="800">
+            </a>
+            <div class="project__body">
+              <h3><a href="/projeler/suru-iha.html">Sürü İHA Sistemleri</a></h3>
+              <p class="project__meta">Çoklu İHA koordinasyonu, 2020–2026</p>
+              <p>Merkezi olmayan sürü zekâsı algoritmalarıyla birlikte hareket eden çoklu İHA sistemleri.</p>
+              <ul class="project__wins">
+                <li>2024 - 2026 Sürü İHA Finalistliği</li>
+                <li>2023 Sürü İHA İkinciliği</li>
+                <li>2022 Sürü Robotlar Üçüncülüğü ve En İyi Sunum</li>
+                <li>2020 Sürü İHA Simülasyon Dördüncülüğü</li>
+              </ul>
+              <a class="text-link" href="/projeler/suru-iha.html">Projeyi incele</a>
+            </div>
+          </article>
+          <article class="project" data-aos="fade-up">
+            <a class="project__media" href="/projeler/goktug-311.html" tabindex="-1">
+              <img src="/img/projects/goktug311.webp" alt="Göktuğ-311 sabit kanat İHA platformu" loading="lazy" width="1200" height="800">
+            </a>
+            <div class="project__body">
+              <h3><a href="/projeler/goktug-311.html">GÖKTUĞ-311</a></h3>
+              <p class="project__meta">Savaşan İHA, 2025</p>
+              <p>Otonom uçuş ve gerçek zamanlı hedef takip çalışmalarımıza temel oluşturan önceki nesil platformumuz.</p>
+              <ul class="project__wins"><li>TEKNOFEST 2025 Savaşan İHA Finalistliği</li></ul>
+              <a class="text-link" href="/projeler/goktug-311.html">Projeyi incele</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="team" class="section section--team" aria-labelledby="team-title">
+      <div class="wrap">
+        <div class="team-intro">
+          <h2 id="team-title">Takımımız</h2>
+          <p>Farklı mühendislik disiplinlerinden bir araya gelen Yazılım, Mekanik, Aviyonik ve Kurumsal İletişim ekiplerimiz.</p>
+          <a class="button button--ghost" href="/takim.html">Tüm üyeleri gör</a>
+        </div>
+        <ul class="squads" data-squads></ul>
+        <figure class="team-photo" data-aos="fade-up">
+          <img src="/img/gallery/gallery1.webp" alt="İTÜ GAMMA takım üyeleri" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section--join" aria-labelledby="join-title">
+      <div class="wrap join">
+        <h2 id="join-title">İTÜ GAMMA'ya katıl</h2>
+        <p>Otonom İHA projelerinde birlikte öğrenmek, üretmek ve sahada deneyim kazanmak için başvuru formunu doldurabilirsin.</p>
+        <a class="button button--primary" href="/basvuru.html">Başvuru formunu aç</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- @footer -->
+  <script type="module" src="/src/home.js"></script>
+</body>
+</html>

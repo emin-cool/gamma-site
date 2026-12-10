@@ -1,0 +1,145 @@
+import AOS from 'aos';
+import { initCommon, reducedMotion } from './common.js';
+import { initTraffic } from './traffic.js';
+import { squads, captain, photo, allMembers } from './data/team.js';
+import { gsap } from 'gsap';
+
+initCommon();
+const root = document.documentElement;
+const vh = () => window.innerHeight;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+/* --- Ekip önizlemesi --- */
+const squadList = $('[data-squads]');
+squadList.innerHTML = `
+  <li class="squad squad--captain" data-aos="fade-up">
+    <img class="squad__face" src="${photo(captain)}" alt="" width="64" height="64" loading="lazy">
+    <div><h3>${captain.name}</h3><p>${captain.role}, ${captain.dept}</p></div>
+  </li>` + squads.map((s) => {
+  const members = allMembers(s);
+  const leads = members.filter((m) => m.lead);
+  return `<li class="squad" data-aos="fade-up">
+    <div class="squad__faces">${leads.map((m) => `<img src="${photo(m)}" alt="" width="52" height="52" loading="lazy">`).join('')}</div>
+    <h3>${s.name}</h3>
+    <p>${s.focus}</p>
+    <p class="squad__count">${members.length} üye</p>
+  </li>`;
+}).join('');
+
+AOS.refreshHard();
+
+/* --- Hero girişi --- */
+if (!reducedMotion) {
+  gsap.from('.hero__itu, .hero__gamma', { yPercent: 110, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.15 });
+  gsap.from('.hero__lede, .hero__actions, .hero__news', { y: 18, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.55 });
+  gsap.from('.hero__cue', { opacity: 0, duration: 1, delay: 1.2 });
+}
+
+/* --- Kaydırmaya bağlı arayüz --- */
+const sections = Object.fromEntries(['hero', 'about', 'arge', 'vision', 'achievements', 'projects', 'team'].map((id) => [id, document.getElementById(id)]));
+function progress(el) {
+  const top = el.getBoundingClientRect().top;
+  return clamp(-top / Math.max(1, el.offsetHeight - vh()));
+}
+const steps = $$('[data-step]');
+const statements = $$('[data-statement]');
+const waypoints = $$('.waypoint');
+const routePath = $('.route__path path');
+routePath.setAttribute('pathLength', '1');
+const altEl = $('[data-alt]');
+const altFill = $('[data-alt-fill]');
+const bar = $('[data-progress]');
+const stops = $$('.altimeter__stops a');
+const fmt = new Intl.NumberFormat('tr-TR');
+let lastAlt = -1;
+
+function updateUI() {
+  const ap = progress(sections.arge);
+  const step = ap > 0.3 ? 1 : 0;
+  steps.forEach((s, i) => s.classList.toggle('is-active', i === step));
+
+  const vp = progress(sections.vision);
+  const show = (a, b) => clamp(Math.min((vp - a) / 0.06, (b - vp) / 0.06));
+  statements[0].style.opacity = show(0.2, 0.52).toFixed(3);
+  statements[1].style.opacity = show(0.55, 0.86).toFixed(3);
+  statements.forEach((s) => s.classList.toggle('is-visible', Number(s.style.opacity) > 0.5));
+
+  const rp = clamp((progress(sections.achievements) - 0.08) / 0.8);
+  routePath.style.strokeDashoffset = (1 - rp).toFixed(4);
+  waypoints.forEach((w, i) => w.classList.toggle('is-reached', rp >= (i + 0.15) / waypoints.length));
+
+  const doc = document.documentElement.scrollHeight - vh();
+  const p = clamp(window.scrollY / Math.max(1, doc));
+  const alt = Math.round((p * 1240) / 10) * 10;
+  if (alt !== lastAlt) { altEl.textContent = fmt.format(alt); lastAlt = alt; }
+  altFill.style.transform = `scaleY(${p.toFixed(4)})`;
+  bar.style.transform = `scaleX(${p.toFixed(4)})`;
+
+  let current = 0;
+  Object.values(sections).forEach((el, i) => { if (el.getBoundingClientRect().top < vh() * 0.5) current = i; });
+  stops.forEach((a, i) => a.toggleAttribute('aria-current', i === current));
+}
+
+/* --- Etiketler (patlatılmış görünüm) --- */
+const callouts = $$('.callout');
+const lineSvg = $('.callout-lines');
+const lines = callouts.map(() => {
+  const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  lineSvg.appendChild(l);
+  return l;
+});
+const flash = $('.flash');
+
+function updateCallouts(s, { anchors, center, mobile }) {
+  const vis = s.i < 0.05 ? clamp((s.e - 0.8) / 0.2) : 0;
+  root.style.setProperty('--callouts', vis.toFixed(3));
+  if (vis <= 0) return;
+  callouts.forEach((c, n) => {
+    const a = anchors[c.dataset.anchor];
+    let [dx, dy] = c.dataset.dir.split(',').map(Number);
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+    const reach = mobile ? 0 : 64;
+    const lx = a.x + dx * reach, ly = a.y + dy * reach - (mobile ? 0 : 10);
+    c.style.transform = `translate(${a.x}px, ${a.y}px)`;
+    c.style.setProperty('--lx', `${lx - a.x}px`);
+    c.style.setProperty('--ly', `${ly - a.y}px`);
+    c.classList.toggle('is-left', dx < 0);
+    const l = lines[n];
+    l.setAttribute('x1', a.x); l.setAttribute('y1', a.y);
+    l.setAttribute('x2', lx); l.setAttribute('y2', ly);
+  });
+}
+
+function onFrame(s, info) {
+  flash.style.opacity = s.fl.toFixed(3);
+  root.style.setProperty('--inside', s.i.toFixed(3));
+  updateCallouts(s, info);
+}
+
+/* --- 3D sahne (yoksa fotoğraflı yedek) --- */
+function webglOK() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+  } catch { return false; }
+}
+
+const loop = () => { updateUI(); requestAnimationFrame(loop); };
+requestAnimationFrame(loop);
+
+if (reducedMotion || !webglOK()) {
+  root.classList.add('no-3d');
+} else {
+  const lite = window.innerWidth < 900 || (navigator.hardwareConcurrency || 8) <= 4;
+  import('./scene/stage.js').then(({ createStage }) => {
+    createStage({ canvas: $('.stage'), lite, onFrame });
+    root.classList.add('has-3d');
+  }).catch((err) => {
+    console.error(err);
+    root.classList.add('no-3d');
+  });
+  initTraffic({ hero: sections.hero, layer: $('.traffic') });
+}

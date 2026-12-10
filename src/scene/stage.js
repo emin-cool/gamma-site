@@ -1,0 +1,214 @@
+/*
+ * Uçuş sahnesi: tek bir Zenith, kaydırma konumuna bağlı anahtar karelerle uçar.
+ * Anahtar kareler bölüm konumlarından hesaplanır; Lenis kaydırmayı yumuşattığı
+ * için durum doğrudan kaydırmadan türetilir (ileri-geri kaydırmada sapma olmaz).
+ */
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { createZenith } from './zenith.js';
+
+const KEYS = ['p', 'r', 'c', 't'];
+const SCALARS = ['e', 'i', 'o', 'fl', 's'];
+
+// at: bölüm seçicisi, f: yapışkan (sticky) kaydırma aralığının oranı, v: ek ekran yüksekliği
+const FLIGHT = [
+  { at: '#hero', f: 0, v: 0, p: [1.55, 0.18, -1.3], r: [0.3, -0.5, 0.04], c: [0, 1.5, 7], t: [0, 0.25, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
+  { at: '#about', f: 0, v: -0.2, p: [1.45, 0.05, -0.4], r: [0.5, 0.35, 0.0], c: [0, 1.4, 7], t: [0, 0.2, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
+  { at: '#about', f: 0, v: 0.7, p: [1.5, 0.0, -0.3], r: [0.2, -0.3, 0.02], c: [0.6, 2.4, 7.0], t: [0.9, 0.0, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
+  { at: '#arge', f: 0.05, v: 0, p: [2.0, 0.05, -0.2], r: [0.05, -0.18, 0], c: [1.2, 2.3, 7.4], t: [0.7, -0.15, 0], e: 0, i: 0, o: 1, fl: 0, s: 0.8 },
+  { at: '#arge', f: 0.38, v: 0, p: [2.0, 0.05, -0.2], r: [0, -0.15, 0], c: [1.3, 2.6, 7.2], t: [0.75, 0.0, 0], e: 1, i: 0, o: 1, fl: 0, s: 0.8 },
+  { at: '#arge', f: 0.82, v: 0, p: [2.0, 0.05, -0.2], r: [0, -0.32, 0], c: [2.1, 2.5, 7.0], t: [0.75, 0.0, 0], e: 1, i: 0, o: 1, fl: 0, s: 0.8 },
+  { at: '#vision', f: 0, v: -0.15, p: [0, 0, 0], r: [0, 0, 0], c: [0.42, 1.35, 0.28], t: [0.3, -0.1, 0], e: 1, i: 0.1, o: 1, fl: 0, s: 1 },
+  { at: '#vision', f: 0.12, v: 0, p: [0, 0, 0], r: [0, 0, 0], c: [0.5, 0.02, 0], t: [-3, 0, 0], e: 0.45, i: 0.85, o: 1, fl: 0, s: 1 },
+  { at: '#vision', f: 0.22, v: 0, p: [0, 0, 0], r: [0, 0, 0], c: [0.45, 0.01, 0], t: [-3, 0, 0], e: 0, i: 1, o: 1, fl: 0, s: 1 },
+  { at: '#vision', f: 0.82, v: 0, p: [0, 0, 0], r: [0, 0, 0], c: [-0.72, 0.0, 0], t: [-3, 0, 0], e: 0, i: 1, o: 1, fl: 0, s: 1 },
+  { at: '#vision', f: 0.95, v: 0, p: [0, 0, 0], r: [0, 0, 0], c: [-0.86, 0.0, 0], t: [-3, 0, 0], e: 0, i: 1, o: 1, fl: 1, s: 1 },
+  { at: '#achievements', f: 0, v: 0, p: [-3.8, -1.3, -3.2], r: [0.25, 0.2, 0.42], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 1, s: 1 },
+  { at: '#achievements', f: 0.08, v: 0, p: [-3.4, -1.05, -3.2], r: [0.25, 0.2, 0.4], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
+  { at: '#achievements', f: 1, v: 0, p: [3.9, 2.7, -5.5], r: [-0.15, 0.3, 0.3], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
+  { at: '#projects', f: 0, v: -0.1, p: [6, 3.2, -12], r: [-0.2, 0.35, 0.25], c: [0, 0.3, 8], t: [0, 0.3, 0], e: 0, i: 0, o: 0, fl: 0, s: 1 },
+];
+
+const smooth = (x) => x * x * (3 - 2 * x);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+export function createStage({ canvas, lite = false, onFrame }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.5 : 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.45;
+
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 200);
+
+  const hemi = new THREE.HemisphereLight(0xa9bdd6, 0x3b2619, 1.15);
+  scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xffc29a, 2.6);
+  key.position.set(-5, 2.5, 4);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x86a8ff, 1.6);
+  rim.position.set(4, 3, -6);
+  scene.add(rim);
+  const cabin = new THREE.PointLight(0xb9cff5, 0, 1.8, 1.8);
+  camera.add(cabin);
+  scene.add(camera);
+
+  const zenith = createZenith({ lite });
+  const plane = new THREE.Group();
+  plane.add(zenith.root);
+  scene.add(plane);
+
+  // Yıldızlar (irtifa arttıkça belirir)
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = lite ? 500 : 1100;
+  const sp = new Float32Array(starCount * 3);
+  for (let n = 0; n < starCount; n++) {
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, rr = 70;
+    const s = Math.sqrt(1 - u * u);
+    sp[n * 3] = rr * s * Math.cos(th);
+    sp[n * 3 + 1] = Math.abs(rr * u) * 0.9 + 4;
+    sp[n * 3 + 2] = rr * s * Math.sin(th) - 20;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xdfe8f5, size: 0.16, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false });
+  scene.add(new THREE.Points(starGeo, starMat));
+
+  // Hava parçacıkları (ileri hareket hissi)
+  const airCount = lite ? 120 : 260;
+  const ap = new Float32Array(airCount * 3);
+  for (let n = 0; n < airCount; n++) {
+    ap[n * 3] = (Math.random() - 0.5) * 24;
+    ap[n * 3 + 1] = (Math.random() - 0.5) * 9;
+    ap[n * 3 + 2] = -8 + Math.random() * 12;
+  }
+  const airGeo = new THREE.BufferGeometry();
+  airGeo.setAttribute('position', new THREE.BufferAttribute(ap, 3));
+  const airMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.035, transparent: true, opacity: 0.35, depthWrite: false });
+  const air = new THREE.Points(airGeo, airMat);
+  scene.add(air);
+
+  /* --- Anahtar kare konumları --- */
+  let keys = [];
+  let mobile = false;
+  function layout() {
+    const vh = window.innerHeight;
+    mobile = window.innerWidth / vh < 0.95 || window.innerWidth < 720;
+    keys = ((import.meta.env.DEV && window.__flight?.FLIGHT) || FLIGHT).map((k) => {
+      const el = document.querySelector(k.at);
+      if (!el) return null;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const span = Math.max(0, el.offsetHeight - vh);
+      return { ...k, y: top + k.f * span + k.v * vh };
+    }).filter(Boolean).sort((a, b) => a.y - b.y);
+  }
+
+  const state = { p: [0, 0, 0], r: [0, 0, 0], c: [0, 0, 7], t: [0, 0, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 };
+  function sample(y) {
+    if (!keys.length) return state;
+    let a = keys[0], b = keys[0];
+    if (y <= keys[0].y) a = b = keys[0];
+    else if (y >= keys[keys.length - 1].y) a = b = keys[keys.length - 1];
+    else {
+      for (let n = 0; n < keys.length - 1; n++) {
+        if (y >= keys[n].y && y < keys[n + 1].y) { a = keys[n]; b = keys[n + 1]; break; }
+      }
+    }
+    const t = a === b ? 0 : smooth((y - a.y) / (b.y - a.y));
+    for (const k of KEYS) for (let j = 0; j < 3; j++) state[k][j] = lerp(a[k][j], b[k][j], t);
+    for (const k of SCALARS) state[k] = lerp(a[k], b[k], t);
+    return state;
+  }
+
+  // Mobilde uçak ekranın üst yarısında, ortada; metin alt yarıda kalır.
+  const tmpC = new THREE.Vector3(), tmpT = new THREE.Vector3();
+  function applyCamera(s) {
+    tmpC.set(...s.c); tmpT.set(...s.t);
+    if (mobile) {
+      const m = 1 - s.i;
+      const aspect = window.innerWidth / window.innerHeight;
+      const back = lerp(1, 1.95 - Math.min(aspect, 1) * 0.7, m);
+      tmpC.sub(tmpT).multiplyScalar(back).add(tmpT);
+      const lift = 1.2 * m;
+      // Uçağı yatayda ortala
+      const dx = (tmpT.x - s.p[0] * 0.12) * m;
+      tmpC.x -= dx; tmpT.x -= dx;
+      tmpC.y -= lift; tmpT.y -= lift;
+    }
+    camera.position.copy(tmpC);
+    camera.lookAt(tmpT);
+  }
+
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    layout();
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = mobile ? 38 : 32;
+    camera.updateProjectionMatrix();
+  }
+
+  const clock = new THREE.Clock();
+  const v3 = new THREE.Vector3();
+  let running = true;
+  function frame() {
+    if (!running) return;
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const time = clock.elapsedTime;
+    const s = sample(window.scrollY);
+
+    const idle = (1 - s.e) * (1 - s.i);
+    plane.position.set(s.p[0] * (mobile ? 0.12 : 1), s.p[1] + Math.sin(time * 1.1) * 0.05 * idle, s.p[2]);
+    plane.rotation.set(s.r[0] + Math.sin(time * 0.7) * 0.03 * idle, s.r[1], s.r[2] + Math.sin(time * 0.9) * 0.015 * idle);
+    plane.scale.setScalar(mobile ? Math.max(s.s, 0.92) * 0.92 : s.s);
+    zenith.explode(s.e);
+    zenith.spin(dt, 1 - s.e * 0.85);
+    zenith.setGlow(s.i);
+    zenith.setInside(s.i);
+    applyCamera(s);
+
+    cabin.intensity = s.i * 1.6;
+    hemi.intensity = 1.15 * (1 - s.i * 0.85);
+    key.intensity = 2.6 * (1 - s.i * 0.9);
+    starMat.opacity = Math.min(1, Math.max(0, (window.scrollY / document.documentElement.scrollHeight - 0.35) * 3.2)) * (1 - s.i);
+    airMat.opacity = 0.3 * (1 - s.i) * (1 - s.e * 0.7);
+    const pos = airGeo.attributes.position.array;
+    for (let n = 0; n < airCount; n++) {
+      pos[n * 3] -= dt * 2.2;
+      if (pos[n * 3] < -12) pos[n * 3] += 24;
+    }
+    airGeo.attributes.position.needsUpdate = true;
+
+    canvas.style.opacity = s.o.toFixed(3);
+    if (s.o > 0.002) renderer.render(scene, camera);
+
+    // Etiketler için ekran koordinatları
+    const anchors = {};
+    for (const [name, obj] of Object.entries(zenith.anchors)) {
+      obj.getWorldPosition(v3);
+      v3.project(camera);
+      anchors[name] = { x: (v3.x * 0.5 + 0.5) * window.innerWidth, y: (-v3.y * 0.5 + 0.5) * window.innerHeight, front: v3.z < 1 };
+    }
+    plane.getWorldPosition(v3); v3.project(camera);
+    const center = { x: (v3.x * 0.5 + 0.5) * window.innerWidth, y: (-v3.y * 0.5 + 0.5) * window.innerHeight };
+    onFrame?.(s, { anchors, center, mobile });
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', resize);
+  // Görseller yüklenince bölüm yükseklikleri değişebilir.
+  window.addEventListener('load', layout);
+  new ResizeObserver(() => layout()).observe(document.body);
+  resize();
+  requestAnimationFrame(frame);
+  if (import.meta.env.DEV) window.__flight = { FLIGHT, layout, zenith };
+
+  return {
+    stop() { running = false; },
+  };
+}
