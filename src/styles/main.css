@@ -707,3 +707,30 @@ html, body { overflow-x: clip; }
   /* Ekip kartları kayarak gelir */
   .squad[data-slide] { will-change: transform, opacity; }
 }
+
+/* =========================================================
+   MOBİL AÇILIŞ: eski sitedeki gibi takım fotoğrafıyla
+   ========================================================= */
+.hero__photo { display: none; }
+@media (max-width: 720px) {
+  .hero { justify-content: center; align-items: center; text-align: center; padding: calc(var(--nav-h) + 2rem) 1.25rem 6rem; isolation: isolate; overflow: hidden; }
+  .hero__photo { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transform-origin: 50% 30%; will-change: transform; }
+  /* Lacivert gökyüzüne eriyen kaplama: yazı okunur, alt kenar sayfaya karışır */
+  .hero__photo::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(120% 70% at 50% 45%, rgba(7, 21, 35, 0.22), rgba(7, 21, 35, 0.62) 80%),
+      linear-gradient(180deg, rgba(6, 17, 29, 0.75) 0%, rgba(6, 17, 29, 0.15) 30%, rgba(12, 32, 52, 0.55) 70%, #0c2034 100%);
+  }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; max-width: 26rem; }
+  .hero__title { align-items: center; padding: 0.12em 0.12em 0; text-shadow: none; }
+  .hero__itu { filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.5)); }
+  .hero__lede { font-size: 1.2rem; max-width: 22ch; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6); }
+  .hero__actions { flex-direction: column; width: 100%; max-width: 18rem; gap: 0.7rem; }
+  .hero__actions .button { width: 100%; justify-content: center; }
+  .hero__actions .button--ghost { background: rgba(7, 21, 35, 0.45); border-color: rgba(255, 255, 255, 0.5); }
+  .hero__news { text-align: left; max-width: 20rem; padding: 0.75rem 0.9rem; border-radius: 14px; background: rgba(7, 21, 35, 0.6); border: 1px solid var(--line); color: var(--ink); font-size: 0.9rem; }
+  .page-home .stage { transition: none; }
+  .no-3d .hero-photo { display: none; }
+}

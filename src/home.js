@@ -40,6 +40,7 @@ if (!reducedMotion) {
   gsap.from('.hero__itu, .hero__gamma', { yPercent: 110, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.15 });
   gsap.from('.hero__lede, .hero__actions, .hero__news', { y: 18, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.55 });
   gsap.from('.hero__cue', { opacity: 0, duration: 1, delay: 1.2 });
+  gsap.from('.hero__photo', { opacity: 0, scale: 1.12, duration: 1.8, ease: 'power2.out' });
 }
 
 /* --- Kaydırmaya bağlı arayüz --- */
@@ -88,7 +89,17 @@ if (location.hash && sections[location.hash.slice(1)]) {
   window.addEventListener('load', () => setTimeout(() => window.__jumpTo?.(sections[location.hash.slice(1)]), 400));
 }
 
+const heroPhoto = $('[data-hero-photo]');
+const stageEl = $('.stage');
+const mobileHero = window.matchMedia('(max-width: 720px)').matches;
+
 function updateUI() {
+  if (mobileHero) {
+    // Mobil açılış fotoğrafla: uçak, fotoğraf yukarı kayıp giderken belirir
+    const k = clamp(window.scrollY / vh());
+    if (heroPhoto) heroPhoto.style.transform = `translate3d(0, ${(k * vh() * 0.35).toFixed(1)}px, 0) scale(${(1.04 + k * 0.08).toFixed(3)})`;
+    stageEl.style.opacity = clamp((k - 0.35) / 0.4).toFixed(3);
+  }
   if (feedUpdate) feedUpdate();
   else updateChapters();
   const rp = clamp((progress(sections.achievements) - 0.08) / 0.8);
