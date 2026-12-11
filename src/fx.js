@@ -33,11 +33,12 @@ export function initScrollFx(root = document) {
     root.querySelectorAll('[data-words]').forEach((el) => el.style.setProperty('--p', 1));
     return;
   }
-  const words = [...root.querySelectorAll('[data-words]')].map(splitWords).filter((el) => el.dataset.words !== 'manual');
+  // Soluk başlayıp kelime kelime aydınlanan yazı kaldırıldı: metin baştan tam okunur
+  root.querySelectorAll('[data-words]').forEach((el) => el.style.setProperty('--p', 1));
+  const words = [];
   const parallax = [...root.querySelectorAll('[data-parallax]')];
   const rise = [...root.querySelectorAll('[data-rise]')];
   const slide = [...root.querySelectorAll('[data-slide]')];
-  root.querySelectorAll('[data-words="manual"]').forEach(splitWords);
 
   const tick = () => {
     const vh = window.innerHeight;
