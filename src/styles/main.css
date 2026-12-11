@@ -888,3 +888,11 @@ html, body { overflow-x: clip; }
   .chapter--arge { overflow: hidden; isolation: isolate; }
   .chapter--arge .drift { top: 58%; bottom: auto; }
 }
+
+/* Vizyon: Hakkımızda ve AR-GE gibi doğal kayar */
+@media (min-width: 721px) {
+  .chapter--vision { height: auto; min-height: 100vh; display: flex; align-items: flex-end; padding-bottom: clamp(2.5rem, 8vh, 5rem); }
+  .chapter--vision .sticky { position: static; height: auto; width: 100%; padding-bottom: 0; overflow: visible; }
+  .chapter--vision { overflow: hidden; isolation: isolate; }
+  .chapter--vision .statement { opacity: 1; }
+}

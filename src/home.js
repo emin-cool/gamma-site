@@ -116,7 +116,7 @@ let lastAlt = -1;
 const feedUpdate = !reducedMotion ? initFeeds() : null;
 
 /* --- Tuşlar bölümün bitmiş haline götürür --- */
-const DONE = { about: 0.15, arge: 0.5, vision: 0.62, achievements: 0.94 };
+const DONE = { about: 0.15, arge: 0.5, vision: 0.5, achievements: 0.94 };
 window.__sectionTarget = (id) => {
   const el = sections[id];
   if (!el || root.classList.contains('no-3d')) return null;
@@ -166,17 +166,6 @@ function updateChapters() {
     li.style.transform = `translate3d(${((1 - k) * -34).toFixed(1)}px, 0, 0)`;
   });
 
-  // Vizyon yazıları bölüm sabitlenmeden önce gelmeye başlar; araya boşluk girmez
-  const vRect = sections.vision.getBoundingClientRect();
-  const vp = -vRect.top / Math.max(1, sections.vision.offsetHeight - vh()) + 0.3;
-  statements.forEach((st, i) => {
-    const k = clamp((vp - 0.12 - i * 0.14) / 0.16);
-    st.style.opacity = k.toFixed(3);
-    st.style.transform = `translateY(${((1 - k) * 24).toFixed(1)}px)`;
-  });
-  statementsWrap.style.opacity = clamp((vp - 0.08) / 0.12).toFixed(3);
-  visionWords.forEach((el, i) => setWords(el, (vp - 0.18 - i * 0.14) / 0.3));
-  statementsWrap.style.transform = `translate3d(0, ${((0.55 - vp) * 50).toFixed(1)}px, 0)`;
 
   const rp = clamp((progress(sections.achievements) - 0.08) / 0.8);
   waypoints.forEach((w, i) => w.classList.toggle('is-reached', rp >= (i + 0.15) / waypoints.length));
