@@ -116,7 +116,7 @@ let lastAlt = -1;
 const feedUpdate = !reducedMotion ? initFeeds() : null;
 
 /* --- Tuşlar bölümün bitmiş haline götürür --- */
-const DONE = { about: 0.15, arge: 0.8, vision: 0.62, achievements: 0.94 };
+const DONE = { about: 0.15, arge: 0.62, vision: 0.62, achievements: 0.94 };
 window.__sectionTarget = (id) => {
   const el = sections[id];
   if (!el || root.classList.contains('no-3d')) return null;
@@ -159,10 +159,8 @@ function updateUI() {
 
 function updateChapters() {
   const ap = progress(sections.arge);
-  const step = ap > 0.3 ? 1 : 0;
-  steps.forEach((s, i) => s.classList.toggle('is-active', i === step));
   // Kaydırdıkça: metin kelime kelime aydınlanır, sistemler sırayla kayarak gelir, dev yazı yana akar
-  argeWords.forEach((el, i) => setWords(el, (ap - 0.02 - i * 0.1) / 0.16));
+  argeWords.forEach((el, i) => setWords(el, (ap - 0.04 - i * 0.22) / 0.3));
   systemsItems.forEach((li, i) => {
     const k = clamp((ap - 0.36 - i * 0.09) / 0.12);
     li.style.opacity = (0.08 + 0.92 * k).toFixed(3);

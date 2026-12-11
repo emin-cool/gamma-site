@@ -199,7 +199,7 @@ main { position: relative; z-index: 3; }
 /* Bölüm kabukları */
 .chapter { position: relative; padding-inline: clamp(1.5rem, 6vw, 6rem); }
 .chapter--about { min-height: 120vh; display: flex; align-items: center; }
-.chapter--arge { height: 250vh; }
+.chapter--arge { height: 190vh; }
 .chapter--vision { height: 200vh; }
 .chapter--route { height: 200vh; }
 .sticky { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; }
@@ -357,7 +357,7 @@ main { position: relative; z-index: 3; }
   .chapter { padding-inline: 1rem; }
   /* Metin alt yarıda, uçak üst yarıda */
   .chapter--about { align-items: flex-end; min-height: 112vh; padding-bottom: 6vh; }
-  .chapter--arge { height: 230vh; }
+  .chapter--arge { height: 180vh; }
   .chapter--vision { height: 190vh; }
   .chapter--route { height: 190vh; }
   .sticky { align-items: flex-end; padding-bottom: 1rem; }

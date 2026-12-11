@@ -17,7 +17,7 @@ export function initFeeds() {
   document.documentElement.classList.add('feed-mode');
   const reveal = initReveal([
     '#about h2, #about p, #about .facts div',
-    '#arge h2, #arge h3, #arge .step > p, #arge .systems li',
+    '#arge h2, #arge .step > p',
     '#vision .statement h3, #vision .statement p',
     '#ach-title, .route__intro, .waypoint, .route__note',
   ].join(', '));
