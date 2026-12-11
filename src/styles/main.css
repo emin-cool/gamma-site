@@ -896,3 +896,17 @@ html, body { overflow-x: clip; }
   .chapter--vision { overflow: hidden; isolation: isolate; }
   .chapter--vision .statement { opacity: 1; }
 }
+
+/* Takım sayfası: açılış kısa, kaptan ve ilk üyeler ilk ekranda görünsün */
+.page-hero--compact { padding: calc(var(--nav-h) + clamp(1.5rem, 4vw, 3rem)) 0 clamp(1.5rem, 3vw, 2.2rem); }
+.page-hero--compact h1 { font-size: clamp(2.6rem, 5.5vw, 4.4rem); margin-bottom: 0.6rem; }
+.page-hero--compact + .sub-section { padding-top: clamp(1.6rem, 3vw, 2.4rem); }
+.page-hero--compact + .sub-section .squad-block:first-of-type { padding-top: 2rem; }
+@media (max-width: 720px) {
+  .captain-card { flex-direction: row; align-items: center; gap: 1rem; padding: 1rem 1.1rem; }
+  .captain-card img { width: 76px; height: 76px; }
+  .captain-card h2 { font-size: 1.25rem; line-height: 1.15; }
+  .captain-card p { font-size: 0.9rem; }
+  .captain-card .member__links { margin-top: 0.5rem !important; }
+  .page-hero--compact + .sub-section .squad-block:first-of-type { padding-top: 1.6rem; }
+}

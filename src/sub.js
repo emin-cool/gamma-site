@@ -50,7 +50,7 @@ AOS.refreshHard();
 
 /* --- Premium hareket: giriş, paralaks, kelime kelime okunan metin --- */
 document.querySelectorAll('.project-hero__bg img').forEach((img) => (img.dataset.parallax = '0.18'));
-if (!mobileFlow) document.querySelectorAll('.sub-section h2, .squad-block > header h2').forEach((h) => (h.dataset.rise = ''));
+if (!mobileFlow) document.querySelectorAll('.sub-section > h2, .sub-section > .wrap > h2, .squad-block > header h2').forEach((h) => (h.dataset.rise = ''));
 document.querySelectorAll('.sub-section > .wrap > p:not(.form-fallback), .about-grid > div > p').forEach((p) => (p.dataset.words = mobileFlow ? 'manual' : ''));
 initScrollFx();
 if (!reducedMotion) {
