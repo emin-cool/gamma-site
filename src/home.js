@@ -166,7 +166,9 @@ function updateChapters() {
     li.style.transform = `translate3d(${((1 - k) * -34).toFixed(1)}px, 0, 0)`;
   });
 
-  const vp = progress(sections.vision);
+  // Vizyon yazıları bölüm sabitlenmeden önce gelmeye başlar; araya boşluk girmez
+  const vRect = sections.vision.getBoundingClientRect();
+  const vp = -vRect.top / Math.max(1, sections.vision.offsetHeight - vh()) + 0.3;
   statements.forEach((st, i) => {
     const k = clamp((vp - 0.12 - i * 0.14) / 0.16);
     st.style.opacity = k.toFixed(3);

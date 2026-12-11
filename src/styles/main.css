@@ -198,7 +198,7 @@ main { position: relative; z-index: 3; }
 
 /* Bölüm kabukları */
 .chapter { position: relative; padding-inline: clamp(1.5rem, 6vw, 6rem); }
-.chapter--about { min-height: 120vh; display: flex; align-items: center; }
+.chapter--about { min-height: 100vh; display: flex; align-items: center; }
 .chapter--arge { height: 190vh; }
 .chapter--vision { height: 200vh; }
 .chapter--route { height: 200vh; }
@@ -883,7 +883,7 @@ html, body { overflow-x: clip; }
 
 /* AR-GE: Hakkımızda gibi doğal kayar; uçak bu sırada açılır */
 @media (min-width: 721px) {
-  .chapter--arge { height: auto; min-height: 190vh; display: flex; align-items: center; }
+  .chapter--arge { height: auto; min-height: 100vh; display: flex; align-items: center; }
   .chapter--arge .sticky { position: static; height: auto; width: 100%; }
   .chapter--arge { overflow: hidden; isolation: isolate; }
   .chapter--arge .drift { top: 58%; bottom: auto; }
