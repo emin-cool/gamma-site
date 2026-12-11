@@ -880,3 +880,11 @@ html, body { overflow-x: clip; }
   .is-loaded .loader { clip-path: none; opacity: 0; }
   .loader__mark { animation: none; }
 }
+
+/* AR-GE: Hakkımızda gibi doğal kayar; uçak bu sırada açılır */
+@media (min-width: 721px) {
+  .chapter--arge { height: auto; min-height: 190vh; display: flex; align-items: center; }
+  .chapter--arge .sticky { position: static; height: auto; width: 100%; }
+  .chapter--arge { overflow: hidden; isolation: isolate; }
+  .chapter--arge .drift { top: 58%; bottom: auto; }
+}
