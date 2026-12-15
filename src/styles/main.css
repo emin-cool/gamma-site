@@ -1166,3 +1166,41 @@ html, body { overflow-x: clip; }
   html:not(.feed-mode) .chapter--vision .statements::after { left: 100% !important; }
 }
 @media (min-width: 721px) { .duo .panel h2 { font-size: clamp(1.9rem, 2.55vw, 2.5rem); } }
+
+/* =========================================================
+   Hakkımızda + AR-GE: alt alta enine bloklar, zikzak düzen.
+   Başlık ve künye bir yanda, metin öbür yanda; AR-GE aynalanır.
+   ========================================================= */
+@media (min-width: 721px) {
+  .duo { grid-template-columns: 1fr !important; gap: clamp(1rem, 2vw, 1.5rem); }
+  .duo .chapter--about .panel, .duo .panel--steps .step { display: block; }
+  .duo .panel h2 {
+    font-style: italic; font-weight: 850; font-stretch: 125%; letter-spacing: -0.01em;
+    font-size: clamp(2.3rem, 3.6vw, 3.4rem); line-height: 1; margin-bottom: 1.2rem;
+  }
+  .duo .panel p { color: var(--ink); font-size: 1.05rem; line-height: 1.65; }
+  .duo .panel .facts { margin-top: 1.6rem; }
+}
+@media (min-width: 1000px) {
+  .duo .chapter--about .panel {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2.5rem, 5vw, 5rem);
+    grid-template-rows: auto 1fr; align-items: start;
+  }
+  .duo .chapter--about .panel h2 { grid-column: 1; grid-row: 1; }
+  .duo .chapter--about .panel p { grid-column: 2; }
+  .duo .chapter--about .panel .facts { grid-column: 1; grid-row: 2; align-self: end; margin-top: 0; }
+
+  .duo .panel--steps .step {
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(2.5rem, 5vw, 5rem);
+    grid-template-rows: auto 1fr; align-items: start;
+  }
+  .duo .panel--steps .step h2 { grid-column: 2; grid-row: 1; }
+  .duo .panel--steps .step p { grid-column: 1; }
+  .duo .panel--steps .step .facts { grid-column: 2; grid-row: 2; align-self: end; margin-top: 0; }
+
+  .duo .panel p, .duo .step > p:last-of-type, .duo .panel > p:last-of-type { margin: 0 0 1rem; }
+  .duo .facts div { grid-template-columns: 8rem 1fr; }
+}
+@media (min-width: 721px) {
+  .duo .panel h2 { font-size: clamp(2.1rem, 3vw, 2.9rem); padding-right: 0.15em; }
+}
