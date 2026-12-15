@@ -967,3 +967,64 @@ html, body { overflow-x: clip; }
   .lang-switch button::after { left: 0; right: 0; }
   .hero__actions .button--ghost { min-height: 44px; }
 }
+
+/* =========================================================
+   Hakkımızda + AR-GE yan yana (masaüstü), uçak bu bölümde yok
+   ========================================================= */
+@media (min-width: 721px) {
+  .duo {
+    display: grid; grid-template-columns: 1fr; gap: clamp(1.25rem, 2.4vw, 2.25rem);
+    align-items: stretch; min-height: 100vh; align-content: center;
+    width: min(1240px, 100% - 2 * clamp(1.5rem, 6vw, 6rem)); margin-inline: auto;
+    padding-block: calc(var(--nav-h) + 2rem) 4rem;
+  }
+  .duo > .chapter { min-height: 0; height: auto; padding: 0; display: flex; align-items: stretch; overflow: visible; isolation: auto; }
+  .duo .sticky { position: static; height: auto; width: 100%; display: flex; align-items: stretch; overflow: visible; }
+  .duo .panel { max-width: none; width: 100%; flex: 1; }
+  .duo .panel--steps { display: block; }
+  .duo .drift { display: none; }
+}
+@media (min-width: 1000px) {
+  .duo { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1081px) {
+  .duo { width: min(1240px, 100% - 15rem); }
+}
+
+/* Giriş: paneller sırayla yükselir */
+@media (min-width: 721px) {
+  html:not(.feed-mode) .duo .panel { opacity: 0; transform: translateY(36px); transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-out); }
+  html:not(.feed-mode) .duo .chapter--arge .panel { transition-delay: 120ms; }
+  html:not(.feed-mode) .duo.is-in .panel { opacity: 1; transform: none; }
+}
+
+/* =========================================================
+   Vizyon-Misyon girişi: çizgi çekilir, başlık maskeden yükselir,
+   metin bulanıklıktan netleşir; Misyon biraz arkadan gelir
+   ========================================================= */
+@media (min-width: 721px) {
+  html:not(.feed-mode) .chapter--vision .statement { border-top-color: transparent; position: relative; }
+  html:not(.feed-mode) .chapter--vision .statement::before {
+    content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+    background: linear-gradient(90deg, var(--signal), var(--line-strong) 45%);
+    transform: scaleX(0); transform-origin: left; transition: transform 1100ms cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  html:not(.feed-mode) .chapter--vision .statement h3 {
+    clip-path: inset(0 0 100% 0); transform: translateY(45%);
+    transition: clip-path 900ms var(--ease-out) 250ms, transform 900ms var(--ease-out) 250ms;
+  }
+  html:not(.feed-mode) .chapter--vision .statement p {
+    opacity: 0; transform: translateY(18px); filter: blur(6px);
+    transition: opacity 800ms var(--ease-out) 480ms, transform 900ms var(--ease-out) 480ms, filter 800ms var(--ease-out) 480ms;
+  }
+  html:not(.feed-mode) .chapter--vision .statement + .statement::before { transition-delay: 160ms; }
+  html:not(.feed-mode) .chapter--vision .statement + .statement h3 { transition-delay: 410ms; }
+  html:not(.feed-mode) .chapter--vision .statement + .statement p { transition-delay: 640ms; }
+  html:not(.feed-mode) .chapter--vision.is-in .statement::before { transform: scaleX(1); }
+  html:not(.feed-mode) .chapter--vision.is-in .statement h3 { clip-path: inset(0 0 -10% 0); transform: none; }
+  html:not(.feed-mode) .chapter--vision.is-in .statement p { opacity: 1; transform: none; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.feed-mode) .duo .panel, html:not(.feed-mode) .chapter--vision .statement h3, html:not(.feed-mode) .chapter--vision .statement p { transform: none !important; filter: none !important; clip-path: none !important; }
+  html:not(.feed-mode) .chapter--vision .statement::before { transform: none !important; }
+}

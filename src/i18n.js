@@ -60,7 +60,7 @@ const EN = {
   'Başarılar': 'Achievements',
   'Geleceğin havacılık teknolojilerini geliştiriyoruz.': 'Building the aviation technologies of the future.',
   "Zenith ile TEKNOFEST 2026 Savaşan İHA Yarışması'nı birinci tamamladık.": 'With Zenith, we won first place at the TEKNOFEST 2026 Fighter UAV Competition.',
-  "Kaydırdıkça Zenith'in içine gireceksin": 'Scroll to look inside Zenith',
+  'Kaydırarak keşfet': 'Scroll to explore',
   'İTÜ Gamma Takımı, 2019 yılında İstanbul Teknik Üniversitesi bünyesinde kurulmuş bir öğrenci proje takımıdır. Savaşan İHA ve Sürü İHA alanlarında yarışmaya hazır sistemler geliştirirken otonom uçuş, yapay zekâ ve çoklu araç koordinasyonu üzerine Ar-Ge çalışmaları yürütür.': 'İTÜ Gamma is a student project team founded in 2019 at Istanbul Technical University. While building competition-ready systems for fighter UAV and swarm UAV categories, we carry out R&D on autonomous flight, artificial intelligence and multi-vehicle coordination.',
   'Yarışmaları yalnızca bir sonuç olarak değil; ekip üyelerinin tasarım, üretim, test ve saha tecrübesi kazandığı bir basamak olarak görüyoruz.': 'We see competitions not just as results, but as a step where our members gain experience in design, manufacturing, testing and field work.',
   'Kuruluş': 'Founded',

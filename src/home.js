@@ -116,11 +116,25 @@ let lastAlt = -1;
 const feedUpdate = !reducedMotion ? initFeeds() : null;
 
 /* --- Tuşlar bölümün bitmiş haline götürür --- */
-const DONE = { about: 0.15, arge: 0.5, vision: 0.5, achievements: 0.94 };
+// Hakkımızda+AR-GE ve Vizyon-Misyon: ekrana girince bir kez giriş animasyonu
+{
+  const targets = [$('.duo'), sections.vision].filter(Boolean);
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+  }), { threshold: 0.3 });
+  targets.forEach((t) => io.observe(t));
+}
+
+const DONE = { about: 0, arge: 0, vision: 0.5, achievements: 0.94 };
 window.__sectionTarget = (id) => {
   const el = sections[id];
   if (!el || root.classList.contains('no-3d')) return null;
   const top = el.getBoundingClientRect().top + window.scrollY;
+  if (id === 'about' || id === 'arge') {
+    // Yan yana duran iki panel birlikte görünsün: kapsayıcının başına git
+    const duo = el.closest('.duo');
+    if (duo) return duo.getBoundingClientRect().top + window.scrollY;
+  }
   if (id === 'projects') {
     // Üç proje kartı tek ekranda: başlık menünün hemen altına gelsin
     const h = el.querySelector('h2');
