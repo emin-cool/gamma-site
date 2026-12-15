@@ -1,5 +1,6 @@
 // Tüm sayfalarda ortak: stiller, yumuşak kaydırma, mobil menü, AOS.
-import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap/dist/css/bootstrap-reboot.min.css';
+import 'bootstrap/dist/css/bootstrap-grid.min.css';
 import 'aos/dist/aos.css';
 import './styles/main.css';
 import AOS from 'aos';

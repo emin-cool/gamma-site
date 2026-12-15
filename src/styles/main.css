@@ -55,7 +55,7 @@ a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 4px; }
 ::selection { background: var(--signal); color: #fff; }
-.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important; }
 .skip-link { position: fixed; top: 0.5rem; left: 0.5rem; z-index: 100; padding: 0.6rem 1rem; background: var(--ink); color: var(--sky-1); border-radius: 8px; transform: translateY(-150%); transition: transform 0.2s; }
 .skip-link:focus { transform: none; }
 .wrap { width: var(--wrap); margin-inline: auto; }
@@ -955,3 +955,15 @@ html, body { overflow-x: clip; }
 
 /* Dekoratif dev yazı başlığın altında kalsın, üstüne çizilmesin */
 .page-hero h1, .page-hero p, .page-hero .wrap > * { position: relative; z-index: 1; }
+
+/* Mobil: küçük bağlantıların dokunma alanı 44 px'e çıkar; görünüm değişmez,
+   yalnızca görünmez bir katman tıklama alanını genişletir */
+@media (max-width: 720px) {
+  .text-link, .project__body h3 a, .lang-switch button, .site-nav__brand { position: relative; }
+  .text-link::after, .project__body h3 a::after, .lang-switch button::after, .site-nav__brand::after {
+    content: ''; position: absolute; left: -4px; right: -4px; top: 50%;
+    height: 44px; min-width: 44px; transform: translateY(-50%);
+  }
+  .lang-switch button::after { left: 0; right: 0; }
+  .hero__actions .button--ghost { min-height: 44px; }
+}
