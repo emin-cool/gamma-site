@@ -30,7 +30,7 @@ if (teamRoot) {
     <div class="captain-card" data-aos="fade-up">
       <img src="${photo(captain)}" alt="${captain.name}" width="120" height="120">
       <div>
-        <p class="member__role" style="color:var(--signal);font-weight:650">${captain.role}</p>
+        <p class="member__role" style="color:var(--signal-text);font-weight:650">${captain.role}</p>
         <h2>${captain.name}</h2>
         <p>${captain.dept}</p>
         <div class="member__links" style="margin-top:.8rem">${captain.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener" aria-label="${captain.name} LinkedIn ${t('profili')}">${icons[l.type]}</a>`).join('')}</div>

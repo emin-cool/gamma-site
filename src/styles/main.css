@@ -939,3 +939,7 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .button:active, .site-nav__cta a:active { transform: none; }
 }
+
+/* Koyu zeminde okunur turuncu: rol etiketleri AA kontrastı (≈5.3:1) */
+:root { --signal-text: #f86a32; }
+.member--lead .member__role, .captain-card .member__role { color: var(--signal-text); }
