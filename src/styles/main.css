@@ -1035,3 +1035,134 @@ html, body { overflow-x: clip; }
   .chapter--vision .drift--top { top: 0; }
   .duo { padding-bottom: 0; min-height: 0; padding-top: calc(var(--nav-h) + 3rem); }
 }
+
+/* =========================================================
+   Hakkımızda, AR-GE, Vizyon, Misyon: tek kart sistemi, tek ızgara
+   ========================================================= */
+@media (min-width: 721px) {
+  .duo .panel { display: flex; flex-direction: column; }
+  .duo .panel--steps .step { display: flex; flex-direction: column; height: 100%; }
+  .duo .panel .facts { margin-top: auto; }
+  .duo .panel > p:last-of-type, .duo .step > p:last-of-type { margin-bottom: 1.6rem; }
+  .duo .panel h2 { font-size: clamp(2rem, 2.9vw, 2.75rem); line-height: 1.08; margin-bottom: 1.1rem; }
+  .duo .panel p { color: var(--ink-2); }
+
+  .chapter--vision { padding-inline: 0; padding-top: clamp(1.25rem, 2.4vw, 2.25rem); }
+  .chapter--vision .drift { display: none; }
+  .chapter--vision .statements {
+    width: min(1240px, 100% - 2 * clamp(1.5rem, 6vw, 6rem)); max-width: none; margin-inline: auto;
+    gap: clamp(1.25rem, 2.4vw, 2.25rem); grid-template-columns: 1fr;
+  }
+  .chapter--vision .statement {
+    position: relative; opacity: 1; border: 1px solid var(--line); border-radius: 20px;
+    padding: clamp(1.5rem, 3vw, 2.4rem); background: var(--panel);
+    backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+  }
+  .chapter--vision .statement h3 { font-style: normal; font-stretch: 118%; font-weight: 780; font-size: clamp(1.6rem, 2.2vw, 2.1rem); margin-bottom: 0.9rem; }
+  .chapter--vision .statement p { color: var(--ink-2); text-shadow: none; font-size: 1.05rem; line-height: 1.65; max-width: 60ch; margin: 0; }
+}
+@media (min-width: 1000px) { .chapter--vision .statements { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1081px) { .chapter--vision .statements { width: min(1240px, 100% - 15rem); } }
+
+/* Vizyon-Misyon girişi artık kartlarla aynı: sırayla yükselir, metin netleşir */
+@media (min-width: 721px) {
+  html:not(.feed-mode) .chapter--vision .statement::before { display: none; }
+  html:not(.feed-mode) .chapter--vision .statement h3 { clip-path: none; transform: none; transition: none; }
+  html:not(.feed-mode) .chapter--vision .statement { opacity: 0; transform: translateY(36px); border-top-color: var(--line); transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-out); }
+  html:not(.feed-mode) .chapter--vision .statement + .statement { transition-delay: 120ms; }
+  html:not(.feed-mode) .chapter--vision.is-in .statement { opacity: 1; transform: none; }
+  html:not(.feed-mode) .chapter--vision .statement p { transition-delay: 300ms; }
+  html:not(.feed-mode) .chapter--vision .statement + .statement p { transition-delay: 420ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.feed-mode) .chapter--vision .statement { transform: none !important; }
+}
+
+/* =========================================================
+   Ana sayfa bütünlüğü: aynı kolon genişliği, aynı başlık dili
+   ========================================================= */
+@media (min-width: 721px) {
+  .duo, .chapter--vision .statements { width: var(--wrap); }
+}
+@media (min-width: 1081px) {
+  .duo, .chapter--vision .statements { width: min(1160px, 100% - 15rem); }
+}
+@media (min-width: 900px) {
+  .project__body { flex: 1; }
+  .project__body h3, .project--feature h3 { font-style: normal; font-weight: 780; font-stretch: 118%; }
+  .project__body .text-link { margin-top: auto; }
+}
+.page-home .section { padding-block: clamp(4rem, 7vw, 6rem); }
+@media (min-width: 1081px) {
+  .page-home .chapter--route { padding-inline: calc((100% - min(1160px, 100% - 15rem)) / 2); }
+}
+
+/* =========================================================
+   Hakkımızda + AR-GE: kartlar kanat gibi iki yandan açılır
+   ========================================================= */
+@media (min-width: 721px) {
+  html:not(.feed-mode) .duo .panel {
+    opacity: 0; filter: blur(8px); transform: translateX(-64px) rotate(-1.2deg);
+    transition: opacity 800ms var(--ease-out), transform 1000ms cubic-bezier(0.16, 1, 0.3, 1), filter 800ms var(--ease-out);
+  }
+  html:not(.feed-mode) .duo .chapter--arge .panel { transform: translateX(64px) rotate(1.2deg); transition-delay: 140ms; }
+  html:not(.feed-mode) .duo.is-in .panel { opacity: 1; filter: none; transform: none; }
+}
+
+/* =========================================================
+   Vizyon-Misyon: kartsız, açık gökyüzünde büyük ifadeler.
+   Girişte üstten turuncu bir iz geçer, başlıklar hızla kayarak oturur.
+   ========================================================= */
+@media (min-width: 721px) {
+  .chapter--vision { padding-top: clamp(6rem, 13vh, 9.5rem); padding-bottom: clamp(6rem, 14vh, 10rem); }
+  .chapter--vision .statements { position: relative; padding-top: clamp(2.5rem, 5vh, 3.5rem); column-gap: clamp(2.5rem, 6vw, 6rem); row-gap: 3rem; }
+  .chapter--vision .statement {
+    background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .chapter--vision .statement h3 {
+    font-style: italic; font-weight: 850; font-stretch: 125%; letter-spacing: -0.01em;
+    font-size: clamp(2.5rem, 4.4vw, 4rem); line-height: 1; margin-bottom: 1.2rem;
+  }
+  .chapter--vision .statement p { color: var(--ink); font-size: clamp(1.1rem, 1.45vw, 1.32rem); line-height: 1.6; max-width: 40ch; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
+
+  /* iz çizgisi ve ucundaki parlak nokta */
+  .chapter--vision .statements::before, .chapter--vision .statements::after { content: ''; position: absolute; top: 0; pointer-events: none; }
+  .chapter--vision .statements::before {
+    left: 0; right: 0; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, rgba(227, 75, 20, 0) 0%, rgba(227, 75, 20, 0.85) 55%, rgba(255, 214, 190, 0.95) 100%);
+  }
+  .chapter--vision .statements::after {
+    left: 100%; width: 10px; height: 10px; margin: -4px 0 0 -5px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 0 4px rgba(227, 75, 20, 0.35), 0 0 22px 6px rgba(227, 75, 20, 0.55);
+  }
+}
+@media (min-width: 1000px) {
+  .chapter--vision .statement + .statement { margin-top: clamp(3rem, 7vh, 5rem); }
+}
+@media (min-width: 721px) {
+  html:not(.feed-mode) .chapter--vision .statement { opacity: 1; transform: none; transition: none; }
+  html:not(.feed-mode) .chapter--vision .statements::before { transform: scaleX(0); transform-origin: left; transition: transform 1300ms cubic-bezier(0.65, 0, 0.35, 1); }
+  html:not(.feed-mode) .chapter--vision .statements::after { left: 0; opacity: 0; transition: left 1300ms cubic-bezier(0.65, 0, 0.35, 1), opacity 300ms ease; }
+  html:not(.feed-mode) .chapter--vision .statement h3 {
+    opacity: 0; transform: translateX(-56px) skewX(-14deg); clip-path: none;
+    transition: opacity 600ms var(--ease-out) 450ms, transform 900ms cubic-bezier(0.16, 1, 0.3, 1) 450ms;
+  }
+  html:not(.feed-mode) .chapter--vision .statement p {
+    opacity: 0; transform: translateY(16px); filter: blur(6px);
+    transition: opacity 800ms var(--ease-out) 700ms, transform 900ms var(--ease-out) 700ms, filter 800ms var(--ease-out) 700ms;
+  }
+  html:not(.feed-mode) .chapter--vision .statement + .statement h3 { transition-delay: 800ms; }
+  html:not(.feed-mode) .chapter--vision .statement + .statement p { transition-delay: 1050ms; }
+  html:not(.feed-mode) .chapter--vision.is-in .statements::before { transform: scaleX(1); }
+  html:not(.feed-mode) .chapter--vision.is-in .statements::after { left: 100%; opacity: 1; }
+  html:not(.feed-mode) .chapter--vision.is-in .statement h3 { opacity: 1; transform: none; }
+  html:not(.feed-mode) .chapter--vision.is-in .statement p { opacity: 1; transform: none; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.feed-mode) .duo .panel, html:not(.feed-mode) .chapter--vision .statement h3, html:not(.feed-mode) .chapter--vision .statement p { transform: none !important; filter: none !important; }
+  html:not(.feed-mode) .chapter--vision .statements::before { transform: none !important; }
+  html:not(.feed-mode) .chapter--vision .statements::after { left: 100% !important; }
+}
+@media (min-width: 721px) { .duo .panel h2 { font-size: clamp(1.9rem, 2.55vw, 2.5rem); } }
