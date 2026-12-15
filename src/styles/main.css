@@ -1028,3 +1028,10 @@ html, body { overflow-x: clip; }
   html:not(.feed-mode) .duo .panel, html:not(.feed-mode) .chapter--vision .statement h3, html:not(.feed-mode) .chapter--vision .statement p { transform: none !important; filter: none !important; clip-path: none !important; }
   html:not(.feed-mode) .chapter--vision .statement::before { transform: none !important; }
 }
+
+/* Vizyon-Misyon, Hakkımızda+AR-GE'nin hemen ardından gelsin: tam ekran boşluk yok */
+@media (min-width: 721px) {
+  .chapter--vision { min-height: 0; align-items: flex-start; padding-top: clamp(3rem, 8vh, 5.5rem); padding-bottom: clamp(5rem, 14vh, 9rem); }
+  .chapter--vision .drift--top { top: 0; }
+  .duo { padding-bottom: 0; min-height: 0; padding-top: calc(var(--nav-h) + 3rem); }
+}
