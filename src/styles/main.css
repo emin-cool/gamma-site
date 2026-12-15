@@ -511,8 +511,17 @@ main { position: relative; z-index: 3; }
   .captain-card img { width: 96px; height: 96px; }
 }
 
+/* Hareket azaltma: yer değiştiren hareket yok, ama durum değişimi görünür kalsın.
+   Döngüsel animasyonlar durur; geçişlerde yalnızca renk/opaklık kısa ve yumuşak kalır. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-property: opacity, visibility, color, background-color, border-color, box-shadow !important;
+    transition-duration: 0.2s !important;
+  }
+  .button::after { display: none; }
+  .member:hover .member__photo img, .other-projects a:hover img { transform: none; }
 }
 
 /* Altimetre görünürken alt bölümler onunla çakışmasın */
@@ -943,3 +952,6 @@ html, body { overflow-x: clip; }
 /* Koyu zeminde okunur turuncu: rol etiketleri AA kontrastı (≈5.3:1) */
 :root { --signal-text: #f86a32; }
 .member--lead .member__role, .captain-card .member__role { color: var(--signal-text); }
+
+/* Dekoratif dev yazı başlığın altında kalsın, üstüne çizilmesin */
+.page-hero h1, .page-hero p, .page-hero .wrap > * { position: relative; z-index: 1; }
