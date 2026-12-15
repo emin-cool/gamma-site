@@ -1204,3 +1204,58 @@ html, body { overflow-x: clip; }
 @media (min-width: 721px) {
   .duo .panel h2 { font-size: clamp(2.1rem, 3vw, 2.9rem); padding-right: 0.15em; }
 }
+
+/* Açılış: GAMMA yazısının üstünden bir kez ışık geçer */
+.hero__gamma {
+  background: linear-gradient(90deg, #b01c1d 0%, #d0301a 30%, #e8541a 44%, #ffd9c2 50%, #e8541a 56%, #d0301a 72%, #b01c1d 100%);
+  background-size: 250% 100%; background-position: 0% 0;
+  -webkit-background-clip: text; background-clip: text;
+  animation: gammaSheen 1.8s cubic-bezier(0.65, 0, 0.35, 1) 1.2s both;
+}
+@keyframes gammaSheen { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .hero__gamma { animation: none; } }
+
+/* =========================================================
+   MOBİL: her bölüm kendi girişiyle (yormadan, bir kez)
+   ========================================================= */
+@media (max-width: 720px) {
+  /* Takım fotoğrafı mobilde kendi giriş sistemimizle gelir */
+  .m-flow .team-photo[data-aos] { transform: none !important; transition-property: opacity, translate, filter !important; }
+
+  /* Hakkımızda ve AR-GE başlıkları soldan perdeyle açılır, turuncu çizgi uzar */
+  .m-flow #about h2.rv, .m-flow #arge h2.rv {
+    translate: -18px 0; filter: none; clip-path: inset(-10% 100% -10% 0);
+    transition: opacity 0.5s ease, translate 1s cubic-bezier(0.16, 1, 0.3, 1), clip-path 1s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .m-flow #about h2.rv.is-in, .m-flow #arge h2.rv.is-in { translate: 0 0; clip-path: inset(-10% -10% -10% 0); }
+  .m-flow #about h2::before, .m-flow #arge h2::before { transform: scaleX(0); transform-origin: left; transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s; }
+  .m-flow #about h2.is-in::before, .m-flow #arge h2.is-in::before { transform: scaleX(1); }
+
+  /* Künye satırları soldan sırayla kayar, alt çizgileri çekilir */
+  .m-flow .facts div.rv { translate: -28px 0; filter: none; }
+  .m-flow .facts div.rv.is-in { translate: 0 0; }
+
+  /* Vizyon-Misyon: üstten turuncu iz geçer, başlıklar hızla kayarak oturur */
+  .m-flow .statement:first-child h3::before {
+    width: 100%; height: 2px; margin-bottom: 1.4rem;
+    background: linear-gradient(90deg, rgba(227, 75, 20, 0), rgba(227, 75, 20, 0.9) 70%, #ffd9c2);
+    box-shadow: 0 0 14px rgba(227, 75, 20, 0.55);
+    transform: scaleX(0); transform-origin: left; transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .m-flow .statement:first-child h3.is-in::before { transform: scaleX(1); }
+  .m-flow .statement h3 { font-style: italic; font-stretch: 125%; font-weight: 850; }
+  .m-flow #vision h3.rv { translate: -40px 0; transform: skewX(-12deg); filter: none; transition: opacity 0.6s ease 0.35s, translate 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.35s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.35s; }
+  .m-flow #vision h3.rv.is-in { translate: 0 0; transform: none; }
+  .m-flow #vision .statement:first-child h3.rv { opacity: 1; translate: 0 0; transform: none; }
+  .m-flow #vision .statement:first-child h3.rv { color: transparent; }
+  .m-flow #vision .statement:first-child h3.rv.is-in { color: #fff; transition: color 0.6s ease 0.45s; }
+
+  /* Proje başlıkları da tutarlı: düz, geniş */
+  .project__body h3, .project--feature h3 { font-style: normal; font-weight: 780; font-stretch: 118%; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .m-flow #about h2.rv, .m-flow #arge h2.rv { clip-path: none; }
+  .m-flow #about h2::before, .m-flow #arge h2::before, .m-flow .statement:first-child h3::before { transform: none; }
+  .m-flow #vision h3.rv { transform: none; translate: none; }
+  .m-flow #vision .statement:first-child h3.rv { color: #fff; }
+}

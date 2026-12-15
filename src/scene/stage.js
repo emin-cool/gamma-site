@@ -11,7 +11,7 @@ const SCALARS = ['e', 'i', 'o', 'fl', 's', 'mx'];
 
 // at: bölüm seçicisi, f: yapışkan (sticky) kaydırma aralığının oranı, v: ek ekran yüksekliği
 const FLIGHT = [
-  { at: '#hero', f: 0, v: 0, ax: 1, p: [2.05, 0.18, -1.3], r: [0.3, -0.5, 0.04], c: [0, 1.5, 7], t: [0, 0.25, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
+  { at: '#hero', f: 0, v: 0, ax: 1, p: [1.65, 0.3, -1.3], r: [0.3, -0.5, 0.04], c: [0, 1.5, 7], t: [0, 0.25, 0], e: 0, i: 0, o: 1, fl: 0, s: 1 },
   // Kaydırınca uçak sağ üstten kadrajdan çıkar; Hakkımızda, AR-GE ve Vizyon'da görünmez
   { at: '#about', f: 0, v: -0.55, p: [10, 5, -5], r: [-0.1, -0.9, 0.35], c: [0, 1.5, 7], t: [0, 0.25, 0], e: 0, i: 0, o: 1, fl: 0, s: 0.9 },
   { at: '#achievements', f: 0, v: -0.5, p: [10, 5, -5], r: [-0.1, -0.9, 0.35], c: [0, 1.5, 7], t: [0, 0.25, 0], e: 0, i: 0, o: 1, fl: 0, s: 0.9 },

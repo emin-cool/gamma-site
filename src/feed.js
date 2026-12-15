@@ -20,6 +20,7 @@ export function initFeeds() {
     '#arge h2, #arge .step > p',
     '#vision .statement h3, #vision .statement p',
     '#ach-title, .route__intro, .waypoint, .route__note',
+    '.team-photo',
   ].join(', '));
   const stops = document.querySelector('.route__stops');
   return function update() {
