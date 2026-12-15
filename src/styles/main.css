@@ -910,3 +910,32 @@ html, body { overflow-x: clip; }
   .captain-card .member__links { margin-top: 0.5rem !important; }
   .page-hero--compact + .sub-section .squad-block:first-of-type { padding-top: 1.6rem; }
 }
+
+/* =========================================================
+   Buton hareketi: akıcı hover, net basma, tek yönlü parıltı
+   ========================================================= */
+.button, .site-nav__cta a {
+  transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease, box-shadow 250ms ease, transform 160ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Gradyan geçiş yapamaz: hover tonu ayrı katmanda opaklıkla gelir */
+.button--primary { background: linear-gradient(180deg, #d4480f, #b33a0c); }
+.button--primary::before {
+  content: ''; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, #e65a1e, #c8440f);
+  opacity: 0; transition: opacity 220ms ease;
+}
+.button--primary:hover { background: linear-gradient(180deg, #d4480f, #b33a0c); }
+.button::after { z-index: -1; transition: none; }
+@media (hover: hover) and (pointer: fine) {
+  .button--primary:hover::before { opacity: 1; }
+  .button--primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 14px 30px -10px rgba(227, 75, 20, 0.75); }
+  /* Parıltı yalnızca girişte ileri süzülür, çıkışta geri kaymaz */
+  .button:hover::after { transform: translateX(120%); transition: transform 650ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .button--ghost:hover { background: rgba(14, 36, 57, 0.55); }
+}
+@media (hover: none) { .button:hover::after { transform: translateX(-120%); } }
+.button:active, .site-nav__cta a:active { transform: scale(0.97); transition-duration: 100ms; }
+@media (prefers-reduced-motion: reduce) {
+  .button:active, .site-nav__cta a:active { transform: none; }
+}
